@@ -110,6 +110,14 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .chain .rail{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(224,187,79,.3)}
 .chain .in{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:12px 16px;position:relative;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chain .in::-webkit-scrollbar{display:none}
+.audbar{position:fixed;top:60px;left:10px;right:10px;z-index:23;display:flex;align-items:center;gap:8px;
+  background:rgba(14,20,18,.95);border:1px solid rgba(224,187,79,.3);border-radius:14px;padding:7px 9px;
+  box-shadow:0 8px 22px rgba(0,0,0,.5);backdrop-filter:blur(10px);max-width:540px;margin:0 auto}
+.audbar.off{display:none}
+.audbar .iconbtn{width:32px;height:32px;font-size:14px}
+.audbar .who{flex:1;min-width:0}
+.audbar .who b{display:block;font-size:12.5px;color:var(--gold);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audbar .who span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
 .bead{flex:0 0 auto;width:9px;height:9px;border-radius:50%;border:1px solid rgba(224,187,79,.45);background:#0b0f0e;padding:0}
 .bead.done{background:rgba(18,130,99,.85);border-color:rgba(18,130,99,.9)}
 .bead.s{width:13px;height:13px;border-color:rgba(224,187,79,.8);background:#1a1508}
@@ -396,7 +404,10 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
   <section id="v-admin" class="view">
     <div class="top">
       <h1>لوحة الإدارة</h1>
-      <button class="iconbtn" id="admin-back">→</button>
+      <div class="hdbtns">
+        <button class="iconbtn" id="adm-lock" title="اقفل لوحة الإدارة">🔒</button>
+        <button class="iconbtn" id="admin-back">→</button>
+      </div>
     </div>
     <div class="note-box">من هنا تضيف وتشيل ناس، تظبط النقاط، وتصفّر الترتيب. أي حد يفتح الشاشة دي لازم يكتب كود الإدارة.</div>
 
@@ -490,10 +501,18 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
   <div class="rhead">
     <button class="iconbtn" id="btn-back">→</button>
     <div class="ttl"><b id="r-title">—</b><span id="r-sub">—</span></div>
+    <button class="iconbtn" id="btn-listen" title="اسمع الصفحة" aria-label="اسمع الصفحة">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.6"/><rect x="17" y="13" width="4" height="7" rx="1.6"/></svg>
+    </button>
     <button class="iconbtn" id="btn-chain" title="شريط التقليب" aria-label="شريط التقليب">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M8.4 12h7.2"/></svg>
     </button>
     <button class="iconbtn" id="btn-set" title="إعدادات القراءة">Aa</button>
+  </div>
+  <div class="audbar off" id="audbar">
+    <button class="iconbtn" id="aud-toggle" title="وقف / كمل">⏸</button>
+    <div class="who"><b id="aud-what">—</b><span id="aud-who">—</span></div>
+    <button class="iconbtn" id="aud-x" title="اقفل">✕</button>
   </div>
   <div class="rbody" id="r-body"></div>
   <div id="save-err" class="saveerr hidden">حصلت مشكلة، الصفحة مش محفوظة، جرب تاني</div>
@@ -547,6 +566,13 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div id="mush-note" style="display:none;font-size:12.5px;color:var(--muted);margin:-4px 0 16px;line-height:1.5">في وضع المصحف الصفحة صورة من المصحف، وإعدادات الخط بتشتغل في وضعي النص.
     </div>
 
+    <div class="lbl">الصوت</div>
+    <div class="chips" id="f-rec">
+      <button class="chip" data-rec="Husary_128kbps">الحصري مرتل</button>
+      <button class="chip" data-rec="Minshawy_Murattal_128kbps">المنشاوي مرتل</button>
+      <button class="chip" data-rec="Abdul_Basit_Murattal_192kbps">عبد الباسط مرتل</button>
+    </div>
+
     <div class="lbl">وضع ليلي</div>
     <div class="chips" id="f-night">
       <button class="chip" data-night="0">مقفول</button>
@@ -563,7 +589,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
 
 <script>
 var S = {phone:'', me:null, board:[], cur:0, page:null, busy:false, pre:null, season:null,
-  set:{font:"Noto Naskh Arabic", size:24, line:2.05, style:'mushaf', night:0}};
+  set:{font:"Noto Naskh Arabic", size:24, line:2.05, style:'mushaf', night:0, reciter:'Husary_128kbps'}};
 (function(){
   try {
     var j = JSON.parse(localStorage.getItem('kt_set') || 'null');
@@ -573,6 +599,7 @@ var S = {phone:'', me:null, board:[], cur:0, page:null, busy:false, pre:null, se
       if (j.line) S.set.line = Number(j.line) || 2.05;
       if (j.style) S.set.style = String(j.style);
       if (j.night) S.set.night = Number(j.night) ? 1 : 0;
+      if (j.reciter) S.set.reciter = String(j.reciter);
     }
   } catch (e) {}
 })();
@@ -595,6 +622,8 @@ function applySet(){
   for (i = 0; i < list.length; i++) list[i].className = 'chip' + (Math.abs(Number(list[i].getAttribute('data-line')) - st.line) < 0.01 ? ' on' : '');
   list = document.querySelectorAll('#f-style .chip');
   for (i = 0; i < list.length; i++) list[i].className = 'chip' + (list[i].getAttribute('data-style') === st.style ? ' on' : '');
+  list = document.querySelectorAll('#f-rec .chip');
+  for (i = 0; i < list.length; i++) list[i].className = 'chip' + (list[i].getAttribute('data-rec') === (st.reciter || 'Husary_128kbps') ? ' on' : '');
   if ($('sz-val')) $('sz-val').textContent = st.size;
 }
 function persistSet(){
@@ -1141,6 +1170,89 @@ function wireSwipe(){
   }, { passive: true });
 }
 
+/* ---------------- اسمع الصفحة ---------------- */
+var REC_NAMES = { 'Husary_128kbps':'الحصري مرتل', 'Minshawy_Murattal_128kbps':'المنشاوي مرتل', 'Abdul_Basit_Murattal_192kbps':'عبد الباسط مرتل' };
+var AUD = { on:false, el:null, list:[], i:0, page:0, errs:0, paused:false };
+
+function pad3(n){ n = String(n); while (n.length < 3) n = '0' + n; return n; }
+function recId(){ return S.set.reciter || 'Husary_128kbps'; }
+function audSrc(s, a){ return 'https://everyayah.com/data/' + recId() + '/' + pad3(s) + pad3(a) + '.mp3'; }
+
+function pageAyahs(pg){
+  var out = [], cur = surahOf(pg.n) + 1, i, j, b;
+  for (i = 0; i < pg.b.length; i++){
+    b = pg.b[i];
+    if (b.k === 's'){
+      for (j = 0; j < SURAHS.length; j++){ if (SURAHS[j][0] === b.t){ cur = j + 1; break; } }
+    } else if (b.k === 'v'){
+      out.push({ s: cur, a: b.n });
+    }
+  }
+  return out;
+}
+
+function audEl(){
+  if (!AUD.el){
+    var el = document.createElement('audio');
+    el.preload = 'auto';
+    el.onended = function(){ audPlay(AUD.i + 1); };
+    el.onerror = function(){
+      AUD.errs++;
+      if (AUD.errs > 3){ audStop(); toast('الصوت مش شغال دلوقتي'); return; }
+      audPlay(AUD.i + 1);
+    };
+    AUD.el = el;
+  }
+  return AUD.el;
+}
+
+function audLabel(it){
+  var name = SURAHS[it.s - 1] ? SURAHS[it.s - 1][0] : '';
+  return 'سورة ' + name + ' · آية ' + toAr(it.a);
+}
+
+function audPlay(i){
+  if (!AUD.on) return;
+  if (i >= AUD.list.length){ audStop(); toast('خلصت الصفحة'); return; }
+  AUD.i = i;
+  AUD.paused = false;
+  var it = AUD.list[i];
+  var el = audEl();
+  el.src = audSrc(it.s, it.a);
+  var pr = el.play();
+  if (pr && pr.catch) pr.catch(function(){});
+  $('aud-what').textContent = audLabel(it);
+  $('aud-who').textContent = (REC_NAMES[recId()] || '') + ' · صفحة ' + toAr(AUD.page);
+  $('aud-toggle').textContent = '⏸';
+}
+
+function audStart(pg){
+  if (!pg) return;
+  AUD.on = true;
+  AUD.errs = 0;
+  AUD.page = pg.n;
+  AUD.list = pageAyahs(pg);
+  $('audbar').className = 'audbar';
+  if (!AUD.list.length){ audStop(); toast('مفيش آيات في الصفحة دي'); return; }
+  audPlay(0);
+}
+
+function audStop(){
+  AUD.on = false;
+  AUD.paused = false;
+  AUD.list = [];
+  if (AUD.el){ try { AUD.el.pause(); AUD.el.removeAttribute('src'); AUD.el.load(); } catch(e){} }
+  var b = $('audbar'); if (b) b.className = 'audbar off';
+  var t = $('btn-listen'); if (t) t.className = 'iconbtn';
+}
+
+function audToggle(){
+  if (!AUD.on){ audStart(S.page); return; }
+  var el = audEl();
+  if (AUD.paused){ AUD.paused = false; el.play().catch(function(){}); $('aud-toggle').textContent = '⏸'; }
+  else { AUD.paused = true; try { el.pause(); } catch(e){} $('aud-toggle').textContent = '▶'; }
+}
+
 function renderPage(pg){
   var names = [];
   var h = '';
@@ -1167,6 +1279,7 @@ function renderPage(pg){
     }
     $('r-body').innerHTML = '<div class="qtext">' + h + '</div>';
   }
+  if (AUD.on && AUD.page !== pg.n) audStart(pg);
   $('r-title').textContent = names.length ? 'سورة ' + names[0] : 'صفحة ' + toAr(pg.n);
   $('r-sub').textContent = 'صفحة ' + toAr(pg.n) + ' من 604';
   window.scrollTo(0,0);
@@ -1308,7 +1421,7 @@ $('pages-back').onclick = function(){ renderProfile(); show('v-profile'); };
 })();
 $('btn-save').onclick = doSave;
 $('save-err').onclick = function(){ saveErr(false); };
-$('btn-back').onclick = function(){
+$('btn-back').onclick = function(){ audStop();
   $('reader').className = 'reader';
   var ch = $('chain'); if (ch) ch.className = 'chain off';
   document.body.style.overflow = '';
@@ -1318,7 +1431,7 @@ $('btn-out').onclick = function(){
   try { localStorage.removeItem('kt_phone'); localStorage.removeItem('kt_me'); } catch(e){}
   presenceStop(); boardPollStop(); setPresence(0);
   S.me = null; S.phone = ''; $('phone').value = '';
-  $('login-msg').textContent = ''; ADM.pass = '';
+  $('login-msg').textContent = ''; ADM.pass = ''; admForget();
   show('v-login');
 };
 $('btn-board').onclick = function(){
@@ -1339,6 +1452,9 @@ $('j-photo').onchange = function(){
 
 $('btn-set').onclick = function(){ ensureQuranFonts(); applySet(); $('sheet').className = 'sheet on'; };
 $('btn-chain').onclick = chainToggle;
+$('btn-listen').onclick = audToggle;
+$('aud-toggle').onclick = audToggle;
+$('aud-x').onclick = audStop;
 $('ch-prev').onclick = function(){ var i = surahOf(S.cur || 1); if (i > 0) openReaderPage(SURAHS[i - 1][1]); chainShow(); };
 $('ch-next').onclick = function(){ var i = surahOf(S.cur || 1); if (i < SURAHS.length - 1) openReaderPage(SURAHS[i + 1][1]); chainShow(); };
 $('sheet-x').onclick = function(){ $('sheet').className = 'sheet'; };
@@ -1369,10 +1485,28 @@ $('sz-plus').onclick = function(){ bumpSize(2); };
   for (i = 0; i < list.length; i++) (function(btn){
     btn.onclick = function(){ S.set.night = Number(btn.getAttribute('data-night')) ? 1 : 0; applySet(); saveSet(); };
   })(list[i]);
+  list = document.querySelectorAll('#f-rec .chip');
+  for (i = 0; i < list.length; i++) (function(btn){
+    btn.onclick = function(){
+      S.set.reciter = btn.getAttribute('data-rec');
+      applySet(); saveSet();
+      if (AUD.on && S.page) audStart(S.page);
+    };
+  })(list[i]);
 })();
 
 var ADM = { pass:'', list:[], reqs:[], edit:'', delT:0, total:604 };
+var ADM_DAYS = 30;
+function admForget(){ try { localStorage.removeItem('kt_adm'); } catch(e){} }
+function admRemember(pass){
+  try { localStorage.setItem('kt_adm', JSON.stringify({ p: pass, e: Date.now() + ADM_DAYS * 86400000 })); } catch(e){}
+}
 (function(){
+  try {
+    var st0 = JSON.parse(localStorage.getItem('kt_adm') || 'null');
+    if (st0 && st0.p && st0.e && st0.e > Date.now()) ADM.pass = st0.p;
+    else admForget();
+  } catch(e){}
   function admApi(o){
     o = o || {};
     if (!o.pass) o.pass = ADM.pass;
@@ -1399,6 +1533,7 @@ var ADM = { pass:'', list:[], reqs:[], edit:'', delT:0, total:604 };
   function admRender(r){
     if (!r || !r.ok){
       ADM.pass = '';
+      admForget();
       $('ad-list').innerHTML = '';
       show('v-profile');
       toast(r && r.reason === 'blocked' ? 'محاولات كتير، استنى شوية' : 'الكود مش مظبوط');
@@ -1441,6 +1576,7 @@ var ADM = { pass:'', list:[], reqs:[], edit:'', delT:0, total:604 };
 
   $('btn-admin').onclick = function(){ if (ADM.pass) admOpen(); else admAsk(); };
   $('admin-back').onclick = function(){ show('v-profile'); };
+  $('adm-lock').onclick = function(){ admForget(); ADM.pass = ''; show('v-profile'); toast('لوحة الإدارة اتقفلت'); };
   $('psheet-x').onclick = function(){ $('psheet').className = 'sheet'; };
   $('psheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
   $('ad-pass-go').onclick = function(){
@@ -1456,6 +1592,7 @@ var ADM = { pass:'', list:[], reqs:[], edit:'', delT:0, total:604 };
         return;
       }
       ADM.pass = v;
+      admRemember(v);
       $('psheet').className = 'sheet';
       admRender(r);
       show('v-admin');

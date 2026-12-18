@@ -138,6 +138,14 @@ h2.sec{font-size:15px;font-weight:800;color:var(--muted);margin:24px 2px 10px}
 .rbody.style-modern .qtext{text-align:justify;text-align-last:center;letter-spacing:.005em}
 .rbody.style-modern .surahband{border:0;font-size:22px;margin:20px 0 16px;color:#8fd8bd}
 .rbody.style-modern .basmala{margin:12px 0 20px}
+.rbody.style-mushaf{padding:0 0 128px;max-width:100%}
+.mpage{background:#f3e8d2;display:block;overflow:hidden}
+.mpage img{display:block;width:100%;height:auto;filter:sepia(.16) saturate(.92) contrast(1.02)}
+.mhint{text-align:center;font-size:12px;color:#7c8a84;padding:9px 12px 0}
+.mzoom{position:fixed;inset:0;background:#0b0f0e;z-index:60;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+.mzoom.on{display:block}
+.mzoom img{display:block;width:240%;max-width:none;height:auto;filter:sepia(.16) saturate(.92)}
+.mzoom .x{position:fixed;top:12px;left:12px;z-index:61;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;width:42px;height:42px;font-size:18px;line-height:1}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40}
 .sheet.on{display:flex;align-items:flex-end}
 .sheet-in{background:#131a17;border-top:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-height:90%;overflow-y:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.6)}
@@ -371,19 +379,24 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
 
     <div class="lbl">شكل العرض</div>
     <div class="chips" id="f-style">
+      <button class="chip" data-style="mushaf">مصحف</button>
       <button class="chip" data-style="page">صفحة عثمانية</button>
       <button class="chip" data-style="modern">قراءة حديثة</button>
+    </div>
+    <div id="mush-note" style="display:none;font-size:12.5px;color:var(--muted);margin:-4px 0 16px;line-height:1.5">في وضع المصحف الصفحة صورة من المصحف، وإعدادات الخط بتشتغل في وضعي النص.
     </div>
 
     <button class="btn primary" id="sheet-done">تم</button>
   </div>
 </div>
 
+<div class="mzoom" id="mzoom"><button class="x" id="mzoom-x">✕</button><img id="mzoom-img" alt=""></div>
+
 <div id="toast"></div>
 
 <script>
 var S = {phone:'', me:null, board:[], cur:0, page:null, busy:false, pre:null, season:null,
-  set:{font:"Noto Naskh Arabic", size:24, line:2.05, style:'page'}};
+  set:{font:"Noto Naskh Arabic", size:24, line:2.05, style:'mushaf'}};
 (function(){
   try {
     var j = JSON.parse(localStorage.getItem('kt_set') || 'null');
@@ -402,7 +415,8 @@ function applySet(){
   d.setProperty('--qsize', st.size + 'px');
   d.setProperty('--qline', String(st.line));
   var rb = $('r-body');
-  if (rb) rb.className = 'rbody style-' + (st.style === 'modern' ? 'modern' : 'page');
+  if (rb) rb.className = 'rbody style-' + (st.style === 'modern' ? 'modern' : (st.style === 'mushaf' ? 'mushaf' : 'page'));
+  if ($('mush-note')) $('mush-note').style.display = (st.style === 'mushaf' ? 'block' : 'none');
   var i, list;
   list = document.querySelectorAll('#f-fonts .chip');
   for (i = 0; i < list.length; i++) list[i].className = 'chip' + (list[i].getAttribute('data-font') === st.font ? ' on' : '');
@@ -680,16 +694,52 @@ function loadPage(n){
   });
 }
 
+function pad3(n){ n = Number(n) || 1; return ('00' + n).slice(-3); }
+function mushUrl(n, raw){
+  var f = pad3(n) + '.jpg';
+  return raw
+    ? 'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/' + f
+    : 'https://cdn.jsdelivr.net/gh/akram-seid/quran-hd-images@main/images/' + f;
+}
+function prefetchMush(n){
+  if (!n || n < 1 || n > 604) return;
+  try { var im = new Image(); im.src = mushUrl(n); } catch (e) {}
+}
+function openZoom(src){
+  $('mzoom-img').src = src;
+  $('mzoom').className = 'mzoom on';
+  document.body.style.overflow = 'hidden';
+}
+function closeZoom(){
+  $('mzoom').className = 'mzoom';
+  $('mzoom').scrollTop = 0; $('mzoom').scrollLeft = 0;
+  document.body.style.overflow = ($('reader').className.indexOf('on') > -1 ? 'hidden' : '');
+}
+
 function renderPage(pg){
   var names = [];
   var h = '';
-  for (var i=0;i<pg.b.length;i++){
-    var b = pg.b[i];
-    if (b.k === 's'){ names.push(b.t); h += '<div class="surahband">سورة ' + esc(b.t) + '</div>'; }
-    else if (b.k === 'b'){ h += '<div class="basmala">' + esc(b.t) + '</div>'; }
-    else { h += '<span class="v">' + esc(b.t) + '<span class="vn">﴿' + toAr(b.n) + '﴾</span> </span>'; }
+  var i, b;
+  for (i = 0; i < pg.b.length; i++){ if (pg.b[i].k === 's') names.push(pg.b[i].t); }
+  if (S.set.style === 'mushaf'){
+    var src = mushUrl(pg.n);
+    $('r-body').innerHTML = '<div class="mpage"><img id="mpage-img" src="' + src + '" alt="صفحة ' + toAr(pg.n) + '"></div>' +
+      '<div class="mhint">اضغط الصفحة للتكبير</div>';
+    var im = $('mpage-img');
+    im.onerror = function(){
+      if (this.getAttribute('data-fb') !== '1'){ this.setAttribute('data-fb', '1'); this.src = mushUrl(pg.n, true); }
+    };
+    im.onclick = function(){ openZoom(this.src); };
+    prefetchMush(pg.n + 1);
+  } else {
+    for (i = 0; i < pg.b.length; i++){
+      b = pg.b[i];
+      if (b.k === 's'){ h += '<div class="surahband">سورة ' + esc(b.t) + '</div>'; }
+      else if (b.k === 'b'){ h += '<div class="basmala">' + esc(b.t) + '</div>'; }
+      else { h += '<span class="v">' + esc(b.t) + '<span class="vn">﴿' + toAr(b.n) + '﴾</span> </span>'; }
+    }
+    $('r-body').innerHTML = '<div class="qtext">' + h + '</div>';
   }
-  $('r-body').innerHTML = '<div class="qtext">' + h + '</div>';
   $('r-title').textContent = names.length ? 'سورة ' + names[0] : 'صفحة ' + toAr(pg.n);
   $('r-sub').textContent = 'صفحة ' + toAr(pg.n) + ' من 604';
   window.scrollTo(0,0);
@@ -825,6 +875,8 @@ $('j-photo').onchange = function(){
 
 $('btn-set').onclick = function(){ applySet(); $('sheet').className = 'sheet on'; };
 $('sheet-x').onclick = function(){ $('sheet').className = 'sheet'; };
+$('mzoom-x').onclick = function(e){ e.stopPropagation(); closeZoom(); };
+$('mzoom').onclick = function(e){ if (e.target === this || e.target.id === 'mzoom-img') closeZoom(); };
 $('sheet-done').onclick = function(){ $('sheet').className = 'sheet'; };
 $('sheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
 $('sz-minus').onclick = function(){ bumpSize(-2); };
@@ -840,7 +892,11 @@ $('sz-plus').onclick = function(){ bumpSize(2); };
   })(list[i]);
   list = document.querySelectorAll('#f-style .chip');
   for (i = 0; i < list.length; i++) (function(btn){
-    btn.onclick = function(){ S.set.style = btn.getAttribute('data-style'); applySet(); saveSet(); };
+    btn.onclick = function(){
+      S.set.style = btn.getAttribute('data-style');
+      applySet(); saveSet();
+      if (S.page && $('reader').className.indexOf('on') > -1) renderPage(S.page);
+    };
   })(list[i]);
 })();
 

@@ -82,6 +82,27 @@ input::placeholder{color:#6d7d77}
 .presence{font-size:13px;font-weight:700;color:var(--accent2);text-align:center;margin:0 0 14px;opacity:.92}
 .presence.board{margin:2px 0 14px}
 .presence:empty{display:none}
+.card.gold{border:1px solid rgba(224,187,79,.38);box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(224,187,79,.07)}
+.av.xl{box-shadow:0 0 0 1px rgba(224,187,79,.6),0 6px 18px rgba(0,0,0,.4)}
+@keyframes ktRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.view.on{animation:ktRise .22s ease-out both}
+.row{animation:ktRise .2s ease-out both}
+.bar i{transition:width .25s ease}
+.rank.medal{font-size:19px;line-height:1}
+.dys{font-size:11.5px;color:#8fa49c;margin-inline-start:6px}
+.btn.ghost{background:transparent;border:1px solid rgba(224,187,79,.35);color:var(--gold)}
+.note-box{background:rgba(224,187,79,.08);border:1px solid rgba(224,187,79,.22);color:#d9cfa8;font-size:12.5px;line-height:1.6;border-radius:12px;padding:10px 12px;margin:2px 0 14px}
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.segbtn{flex:1;background:var(--soft);border:1px solid var(--line);color:var(--muted);font:inherit;font-size:14px;font-weight:700;padding:9px 0;border-radius:11px}
+.segbtn.on{background:rgba(18,130,99,.25);border-color:var(--accent);color:#bfe9d8}
+.pgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.pcell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11.5px;background:var(--soft);color:#8fa49c;border-radius:8px;border:1px solid transparent;font-family:inherit}
+.pcell.done{background:rgba(18,130,99,.2);color:#bfe9d8}
+.pcell.now{background:var(--accent);color:#04150f;font-weight:800;border-color:var(--accent2)}
+.slist{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:11px 13px;font:inherit;color:var(--ink);font-size:15px}
+.srow .sn{color:var(--muted);font-size:12.5px}
+.srow.cur{border-color:var(--accent2);background:rgba(18,130,99,.18)}
 .av.xl{width:124px;height:124px;font-size:46px;border-width:3px;border-color:#2a443b;box-shadow:0 6px 22px rgba(0,0,0,.5)}
 .me-hero .me-name{font-size:22px;font-weight:900;text-align:center;margin-top:14px;line-height:1.35}
 .me-hero .me-sub{font-size:13.5px;text-align:center;margin-top:3px}
@@ -304,13 +325,27 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
   </section>
 
   
+  <section id="v-pages" class="view">
+    <div class="top">
+      <h1>كل الصفحات</h1>
+      <button class="iconbtn" id="pages-back">→</button>
+    </div>
+    <div class="note-box">التصفح هنا للقراءة بس. النقاط بتيجي من حفظ صفحتك الجاية بالترتيب، والتصفح مش بينقص أي حاجة عندك.</div>
+    <div class="seg">
+      <button class="segbtn on" data-tab="grid">الصفحات</button>
+      <button class="segbtn" data-tab="surah">السور</button>
+    </div>
+    <div class="pgrid" id="pages-grid"></div>
+    <div class="slist" id="pages-surah" style="display:none"></div>
+  </section>
+
   <section id="v-profile" class="view">
     <div class="top">
       <h1>تحدي الختمة</h1>
       <button class="iconbtn txt" id="btn-out" title="تغيير الرقم">تغيير الرقم</button>
     </div>
 
-    <div class="card">
+    <div class="card gold">
       <div class="me-hi">عامل يا معلم</div>
       <div class="presence" id="me-presence"></div>
       <div class="me-hero">
@@ -331,6 +366,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
         <div class="barlbl"><span id="me-bar-l">0 / 604 صفحة</span><span id="me-bar-r">0٪</span></div>
       </div>
       <button id="btn-read" class="btn primary">ابدأ القراءة</button>
+      <button id="btn-pages" class="btn ghost" style="margin-top:10px">كل الصفحات والسور</button>
     </div>
 
     <h2 class="sec">الترتيب</h2>
@@ -348,6 +384,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <button class="iconbtn" id="btn-set" title="إعدادات القراءة">Aa</button>
   </div>
   <div class="rbody" id="r-body"></div>
+  <div id="browse-note" class="note-box" style="display:none;margin:0 12px 8px">إنت بتتصفح. صفحتك الجاية للحفظ هي <b id="browse-next">—</b>. التصفح لوحده مش بياخد نقاط ومش بينقص حاجة.</div>
   <div id="save-err" class="saveerr hidden">حصلت مشكلة، الصفحة مش محفوظة، جرب تاني</div>
   <div class="savebar">
     <div class="inner">
@@ -544,7 +581,7 @@ function toast(t){
   window.__tt = setTimeout(function(){ el.className = ''; }, 1700);
 }
 function show(id){
-  ['v-login','v-board','v-profile'].forEach(function(v){
+  ['v-login','v-board','v-profile','v-pages'].forEach(function(v){
     $(v).className = 'view' + (v === id ? ' on' : '');
   });
   if (id === 'v-board') boardPollStart(); else boardPollStop();
@@ -667,13 +704,16 @@ function renderBoard(elId, list, myPhone){
   var el = $(elId);
   if (!list || !list.length){ el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">لسه محدش مسجل</div>'; return; }
   var h = '';
+  var MEDAL = ['🥇','🥈','🥉'];
   for (var i=0;i<list.length;i++){
     var p = list[i];
     var self = myPhone && p.phone === myPhone;
-    h += '<div class="row' + (self ? ' self' : '') + '">' +
-         '<div class="rank">' + toAr(i+1) + '</div>' +
+    var delay = Math.min(i, 10) * 14;
+    var daysTxt = (p.days > 0) ? ('<span class="dys">' + toAr(p.days) + ' يوم</span>') : '';
+    h += '<div class="row' + (self ? ' self' : '') + '" style="animation-delay:' + delay + 'ms">' +
+         '<div class="rank' + (i < 3 ? ' medal' : '') + '">' + (i < 3 ? MEDAL[i] : toAr(i+1)) + '</div>' +
          avatarHtml(p.photo, p.name, 'sm') +
-         '<div class="info"><div class="nm">' + esc(p.name) + (self ? ' <span style="color:var(--accent);font-size:12px">(أنت)</span>' : '') + '</div>' +
+         '<div class="info"><div class="nm">' + esc(p.name) + daysTxt + (self ? ' <span style="color:var(--accent);font-size:12px">(أنت)</span>' : '') + '</div>' +
          '<div class="mb"><i style="width:' + Math.round(p.pages/604*100) + '%"></i></div></div>' +
          '<div class="pts">' + toAr(p.points) + '<small>جزء ' + toAr(p.juz) + '</small></div>' +
          '</div>';
@@ -682,12 +722,88 @@ function renderBoard(elId, list, myPhone){
 }
 
  
+function updateSaveBtn(){
+  var btn = $('btn-save');
+  if (!btn) return;
+  var next = (S.me && S.me.pages < 604) ? (S.me.pages + 1) : 0;
+  var isNext = (S.cur === next);
+  btn.disabled = !isNext;
+  btn.textContent = isNext ? 'حفظ ✓' : 'للتصفح فقط';
+  btn.className = 'btn ' + (isNext ? 'primary' : 'ghost');
+  var note = $('browse-note');
+  if (note) {
+    note.style.display = isNext ? 'none' : 'block';
+    if ($('browse-next')) $('browse-next').textContent = 'صفحة ' + toAr(next || 604);
+  }
+}
+
 function openReader(){
   var m = S.me;
   if (m.pages >= 604){ toast('أنت ختمت المصحف 🎉'); return; }
+  S.browse = false;
   $('reader').className = 'reader on';
   document.body.style.overflow = 'hidden';
   loadPage(m.pages + 1);
+}
+
+function openReaderPage(n){
+  n = Math.max(1, Math.min(604, Number(n) || 1));
+  S.browse = true;
+  $('reader').className = 'reader on';
+  document.body.style.overflow = 'hidden';
+  loadPage(n);
+}
+
+var SURAHS = [["الفاتحة", 1], ["البقرة", 2], ["آل عمران", 50], ["النساء", 77], ["المائدة", 106], ["الأنعام", 128], ["الأعراف", 151], ["الأنفال", 177], ["التوبة", 187], ["يونس", 208], ["هود", 221], ["يوسف", 235], ["الرعد", 249], ["إبراهيم", 255], ["الحجر", 262], ["النحل", 267], ["الإسراء", 282], ["الكهف", 293], ["مريم", 305], ["طه", 312], ["الأنبياء", 322], ["الحج", 332], ["المؤمنون", 342], ["النور", 350], ["الفرقان", 359], ["الشعراء", 367], ["النمل", 377], ["القصص", 385], ["العنكبوت", 396], ["الروم", 404], ["لقمان", 411], ["السجدة", 415], ["الأحزاب", 418], ["سبأ", 428], ["فاطر", 434], ["يس", 440], ["الصافات", 446], ["ص", 453], ["الزمر", 458], ["غافر", 467], ["فصلت", 477], ["الشورى", 483], ["الزخرف", 489], ["الدخان", 496], ["الجاثية", 499], ["الأحقاف", 502], ["محمد", 507], ["الفتح", 511], ["الحجرات", 515], ["ق", 518], ["الذاريات", 520], ["الطور", 523], ["النجم", 526], ["القمر", 528], ["الرحمن", 531], ["الواقعة", 534], ["الحديد", 537], ["المجادلة", 542], ["الحشر", 545], ["الممتحنة", 549], ["الصف", 551], ["الجمعة", 553], ["المنافقون", 554], ["التغابن", 556], ["الطلاق", 558], ["التحريم", 560], ["الملك", 562], ["القلم", 564], ["الحاقة", 566], ["المعارج", 568], ["نوح", 570], ["الجن", 572], ["المزمل", 574], ["المدثر", 575], ["القيامة", 577], ["الإنسان", 578], ["المرسلات", 580], ["النبأ", 582], ["النازعات", 583], ["عبس", 585], ["التكوير", 586], ["الانفطار", 587], ["المطففين", 587], ["الانشقاق", 589], ["البروج", 590], ["الطارق", 591], ["الأعلى", 591], ["الغاشية", 592], ["الفجر", 593], ["البلد", 594], ["الشمس", 595], ["الليل", 595], ["الضحى", 596], ["الشرح", 596], ["التين", 597], ["العلق", 597], ["القدر", 598], ["البينة", 598], ["الزلزلة", 599], ["العاديات", 599], ["القارعة", 600], ["التكاثر", 600], ["العصر", 601], ["الهمزة", 601], ["الفيل", 601], ["قريش", 602], ["الماعون", 602], ["الكوثر", 602], ["الكافرون", 603], ["النصر", 603], ["المسد", 603], ["الإخلاص", 604], ["الفلق", 604], ["الناس", 604]];
+
+function buildPages(){
+  var g = $('pages-grid');
+  if (g && !g.childNodes.length){
+    var h = '';
+    for (var i = 1; i <= 604; i++) h += '<button class="pcell" data-p="' + i + '">' + toAr(i) + '</button>';
+    g.innerHTML = h;
+    g.onclick = function(e){
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute('data-p')) openReaderPage(t.getAttribute('data-p'));
+    };
+  }
+  var s = $('pages-surah');
+  if (s && !s.childNodes.length){
+    var x = '';
+    for (var k = 0; k < SURAHS.length; k++){
+      x += '<button class="srow" data-p="' + SURAHS[k][1] + '"><span>' + toAr(k+1) + '. ' + esc(SURAHS[k][0]) + '</span><span class="sn">صفحة ' + toAr(SURAHS[k][1]) + '</span></button>';
+    }
+    s.innerHTML = x;
+    s.onclick = function(e){
+      var b = e.target;
+      while (b && b !== s && !(b.getAttribute && b.getAttribute('data-p'))) b = b.parentNode;
+      if (b && b.getAttribute && b.getAttribute('data-p')) openReaderPage(b.getAttribute('data-p'));
+    };
+  }
+  markPages();
+}
+
+function markPages(){
+  var next = (S.me && S.me.pages < 604) ? (S.me.pages + 1) : 604;
+  var done = (S.me && S.me.pages) || 0;
+  var cells = document.querySelectorAll('#pages-grid .pcell');
+  for (var i = 0; i < cells.length; i++){
+    var n = Number(cells[i].getAttribute('data-p'));
+    cells[i].className = 'pcell' + (n <= done ? ' done' : '') + (n === next ? ' now' : '');
+  }
+  var rows = document.querySelectorAll('#pages-surah .srow');
+  for (var j = 0; j < rows.length; j++){
+    var st = Number(rows[j].getAttribute('data-p'));
+    var en = (j + 1 < SURAHS.length) ? SURAHS[j + 1][1] - 1 : 604;
+    rows[j].className = 'srow' + ((next >= st && next <= en) ? ' cur' : '');
+  }
+}
+
+function openPages(){
+  buildPages();
+  show('v-pages');
+  var cur = document.querySelector('#pages-grid .pcell.now');
+  if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ block: 'center' }); } catch (e) {} }
 }
 
 function loadPage(n){
@@ -700,7 +816,7 @@ function loadPage(n){
   got.then(function(pg){
     S.page = pg; S.pre = null;
     renderPage(pg);
-    $('btn-save').disabled = false;
+    updateSaveBtn();
     api('apiPage', [n+1]).then(function(nx){ S.pre = nx; }).catch(function(){});
   }).catch(function(){
     $('r-body').innerHTML = '<div class="loading">مش عارف أحمل الصفحة. <button class="linkbtn" onclick="loadPage(' + n + ')">جرب تاني</button></div>';
@@ -839,6 +955,7 @@ function doSave(){
       S.me.pages = r.pages; S.me.points = r.points; S.me.juz = r.juz;
       saveErr(false);
       toast('+10 نقاط · صفحة ' + toAr(r.pages));
+      S.me.pages = r.pages;
       btn.textContent = 'حفظ ✓';
       
       api('apiLogin', [S.phone]).then(function(l){ if (l.ok){ S.me = l.me; S.board = l.board; } }).catch(function(){});
@@ -929,6 +1046,19 @@ $('btn-login').onclick = doLogin;
 $('phone').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
 $('btn-join').onclick = doJoin;
 $('btn-read').onclick = openReader;
+$('btn-pages').onclick = openPages;
+$('pages-back').onclick = function(){ renderProfile(); show('v-profile'); };
+(function(){
+  var segs = document.querySelectorAll('.segbtn');
+  for (var i = 0; i < segs.length; i++) (function(b){
+    b.onclick = function(){
+      for (var j = 0; j < segs.length; j++) segs[j].className = 'segbtn' + (segs[j] === b ? ' on' : '');
+      var grid = b.getAttribute('data-tab') === 'grid';
+      $('pages-grid').style.display = grid ? 'grid' : 'none';
+      $('pages-surah').style.display = grid ? 'none' : 'flex';
+    };
+  })(segs[i]);
+})();
 $('btn-save').onclick = doSave;
 $('save-err').onclick = function(){ saveErr(false); };
 $('btn-back').onclick = function(){

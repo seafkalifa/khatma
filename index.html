@@ -94,6 +94,19 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,8px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-28px)}}
 #toast.float{animation:floatUp .95s ease-out forwards}
 .crest{display:block;margin:0 auto 6px;width:56px;height:56px}
+.chain{position:fixed;left:0;right:0;bottom:88px;z-index:24;transition:opacity .22s ease,transform .22s ease}
+.chain.off{opacity:0;transform:translateY(16px);pointer-events:none}
+.chain .cap{max-width:560px;margin:0 auto;padding:0 14px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#d9cfa8}
+.chain .cap b{font-family:var(--display);font-weight:700;color:var(--gold);font-size:13px}
+.chain .track{position:relative;background:rgba(10,14,13,.92);border-top:1px solid rgba(224,187,79,.22);border-bottom:1px solid rgba(224,187,79,.14);backdrop-filter:blur(8px)}
+.chain .rail{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(224,187,79,.3)}
+.chain .in{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:12px 16px;position:relative;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chain .in::-webkit-scrollbar{display:none}
+.bead{flex:0 0 auto;width:9px;height:9px;border-radius:50%;border:1px solid rgba(224,187,79,.45);background:#0b0f0e;padding:0}
+.bead.done{background:rgba(18,130,99,.85);border-color:rgba(18,130,99,.9)}
+.bead.s{width:13px;height:13px;border-color:rgba(224,187,79,.8);background:#1a1508}
+.bead.now{background:var(--accent2);border-color:var(--accent2);box-shadow:0 0 0 4px rgba(87,211,168,.16)}
+.chnav{background:none;border:1px solid rgba(224,187,79,.3);color:var(--gold);border-radius:8px;font:inherit;font-size:12px;padding:2px 8px}
 .card.gold{border:1px solid rgba(224,187,79,.38);box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(224,187,79,.07)}
 .av.xl{box-shadow:0 0 0 1px rgba(224,187,79,.6),0 6px 18px rgba(0,0,0,.4)}
 @keyframes ktRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
@@ -415,10 +428,21 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
   <div class="rhead">
     <button class="iconbtn" id="btn-back">→</button>
     <div class="ttl"><b id="r-title">—</b><span id="r-sub">—</span></div>
+    <button class="iconbtn" id="btn-chain" title="شريط التقليب" aria-label="شريط التقليب">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M8.4 12h7.2"/></svg>
+    </button>
     <button class="iconbtn" id="btn-set" title="إعدادات القراءة">Aa</button>
   </div>
   <div class="rbody" id="r-body"></div>
   <div id="save-err" class="saveerr hidden">حصلت مشكلة، الصفحة مش محفوظة، جرب تاني</div>
+  <div class="chain off" id="chain">
+    <div class="cap">
+      <button class="chnav" id="ch-prev">‹ السورة</button>
+      <b id="ch-title">—</b>
+      <button class="chnav" id="ch-next">السورة ›</button>
+    </div>
+    <div class="track"><div class="rail"></div><div class="in" id="ch-in"></div></div>
+  </div>
   <div class="savebar">
     <div class="bnote" id="browse-note" style="display:none">إنت بتتصفح — صفحتك الجاية للحفظ <b id="browse-next">—</b>، والتصفح مش بياخد نقاط ومش بينقص حاجة.</div>
     <div class="inner">
@@ -904,6 +928,7 @@ function loadPage(n){
     if (keys.length > 40) delete PCACHE[keys[0]];
     renderPage(pg);
     updateSaveBtn();
+    chainShow();
     api('apiPage', [n+1]).then(function(nx){ S.pre = nx; }).catch(function(){});
   }).catch(function(){
     $('r-body').innerHTML = '<div class="loading">مش عارف أحمل الصفحة. <button class="linkbtn" onclick="loadPage(' + n + ')">جرب تاني</button></div>';
@@ -930,6 +955,58 @@ function closeZoom(){
   $('mzoom').className = 'mzoom';
   $('mzoom').scrollTop = 0; $('mzoom').scrollLeft = 0;
   document.body.style.overflow = ($('reader').className.indexOf('on') > -1 ? 'hidden' : '');
+}
+
+var CH = { timer: null, pinned: false, built: false };
+function surahOf(n){
+  var idx = 0;
+  for (var i = 0; i < SURAHS.length; i++) { if (SURAHS[i][1] <= n) idx = i; }
+  return idx;
+}
+function chainBuild(){
+  var box = $('ch-in');
+  if (!box || CH.built) return;
+  var starts = {};
+  for (var i = 0; i < SURAHS.length; i++) starts[SURAHS[i][1]] = 1;
+  var html = '';
+  for (var p = 1; p <= 604; p++) {
+    html += '<button class="bead' + (starts[p] ? ' s' : '') + '" data-p="' + p + '" aria-label="صفحة ' + p + '"></button>';
+  }
+  box.innerHTML = html;
+  box.onclick = function(e){
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-p')) { chainShow(); openReaderPage(t.getAttribute('data-p')); }
+  };
+  box.onscroll = function(){ chainShow(); };
+  CH.built = true;
+}
+function chainMark(){
+  var box = $('ch-in');
+  if (!box) return;
+  var done = (S.me && S.me.pages) || 0;
+  var beads = box.querySelectorAll('.bead');
+  for (var i = 0; i < beads.length; i++){
+    var p = Number(beads[i].getAttribute('data-p'));
+    beads[i].className = 'bead' + (p <= done ? ' done' : '') + (SURAHS.some(function(s){ return s[1] === p; }) ? ' s' : '') + (p === S.cur ? ' now' : '');
+  }
+  var cur = box.querySelector('.bead.now');
+  if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+  var si = surahOf(S.cur || 1);
+  if ($('ch-title')) $('ch-title').textContent = 'سورة ' + SURAHS[si][0] + ' · صفحة ' + toAr(S.cur || 1);
+}
+function chainShow(){
+  chainBuild();
+  var c = $('chain');
+  if (!c) return;
+  chainMark();
+  c.className = 'chain';
+  clearTimeout(CH.timer);
+  if (!CH.pinned) CH.timer = setTimeout(function(){ var el = $('chain'); if (el) el.className = 'chain off'; }, 3200);
+}
+function chainToggle(){
+  CH.pinned = !CH.pinned;
+  if (CH.pinned) { chainShow(); clearTimeout(CH.timer); }
+  else { var c = $('chain'); if (c) c.className = 'chain off'; }
 }
 
 var MCACHE = {};
@@ -973,6 +1050,7 @@ function turnPage(dir){
   $('r-title').textContent = 'صفحة ' + toAr(n);
   $('r-sub').textContent = 'صفحة ' + toAr(n) + ' من 604';
   mushPreload(n + dir); mushPreload(n);
+  chainShow();
   S.pre = null;
   api('apiPage', [n]).then(function(pg){ S.page = pg; }).catch(function(){});
 }
@@ -1168,6 +1246,7 @@ $('btn-save').onclick = doSave;
 $('save-err').onclick = function(){ saveErr(false); };
 $('btn-back').onclick = function(){
   $('reader').className = 'reader';
+  var ch = $('chain'); if (ch) ch.className = 'chain off';
   document.body.style.overflow = '';
   renderProfile(); show('v-profile');
 };
@@ -1194,6 +1273,9 @@ $('j-photo').onchange = function(){
 };
 
 $('btn-set').onclick = function(){ ensureQuranFonts(); applySet(); $('sheet').className = 'sheet on'; };
+$('btn-chain').onclick = chainToggle;
+$('ch-prev').onclick = function(){ var i = surahOf(S.cur || 1); if (i > 0) openReaderPage(SURAHS[i - 1][1]); chainShow(); };
+$('ch-next').onclick = function(){ var i = surahOf(S.cur || 1); if (i < SURAHS.length - 1) openReaderPage(SURAHS[i + 1][1]); chainShow(); };
 $('sheet-x').onclick = function(){ $('sheet').className = 'sheet'; };
 $('mzoom-x').onclick = function(e){ e.stopPropagation(); closeZoom(); };
 $('mzoom').onclick = function(e){ if (e.target === this || e.target.id === 'mzoom-img') closeZoom(); };

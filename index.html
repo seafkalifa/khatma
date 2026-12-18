@@ -139,8 +139,12 @@ h2.sec{font-size:15px;font-weight:800;color:var(--muted);margin:24px 2px 10px}
 .rbody.style-modern .surahband{border:0;font-size:22px;margin:20px 0 16px;color:#8fd8bd}
 .rbody.style-modern .basmala{margin:12px 0 20px}
 .rbody.style-mushaf{padding:0 0 128px;max-width:100%}
-.mpage{background:#f3e6cb;display:block;overflow:hidden}
+.mpage{background:#f3e6cb;display:block;overflow:hidden;position:relative;touch-action:pan-y}
 .mpage img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.mpage img.mpover{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .17s ease, transform .17s ease;transform:translateX(-7%)}
+.mpage img.mpover.fwd.in{opacity:1;transform:translateX(0)}
+.mpage img.mpover.back{transform:translateX(7%)}
+.mpage img.mpover.back.in{opacity:1;transform:translateX(0)}
 .mhint{text-align:center;font-size:12px;color:#7c8a84;padding:9px 12px 0}
 .mzoom{position:fixed;inset:0;background:#0b0f0e;z-index:60;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
 .mzoom.on{display:block}
@@ -703,7 +707,7 @@ function mushUrl(n, raw){
 }
 function prefetchMush(n){
   if (!n || n < 1 || n > 604) return;
-  try { var im = new Image(); im.src = mushUrl(n); } catch (e) {}
+  mushPreload(n);
 }
 function openZoom(src){
   $('mzoom-img').src = src;
@@ -716,6 +720,73 @@ function closeZoom(){
   document.body.style.overflow = ($('reader').className.indexOf('on') > -1 ? 'hidden' : '');
 }
 
+var MCACHE = {};
+function mushPreload(n){
+  if (!n || n < 1 || n > 604 || MCACHE[n]) return;
+  var im = new Image();
+  im.onload = function(){ MCACHE[n] = true; };
+  im.src = mushUrl(n);
+  MCACHE[n] = im.complete && im.naturalWidth ? true : false;
+  MCACHE['i' + n] = im;
+}
+function mushReady(n){ return !!(MCACHE[n] || (MCACHE['i' + n] && MCACHE['i' + n].complete && MCACHE['i' + n].naturalWidth)); }
+function turnPage(dir){
+  if (S.set.style !== 'mushaf' || S.turning) return;
+  var n = S.cur + dir;
+  if (n < 1 || n > 604) return;
+  S.turning = true;
+  var box = $('mpage');
+  if (!box){ S.turning = false; return; }
+  var over = document.createElement('img');
+  over.className = 'mpover ' + (dir > 0 ? 'fwd' : 'back');
+  over.alt = '';
+  var done = false;
+  function swap(){
+    if (done) return;
+    done = true;
+    $('mpage-img').src = mushUrl(n);
+    over.className = 'mpover ' + (dir > 0 ? 'fwd' : 'back') + ' in';
+    setTimeout(function(){
+      if (over.parentNode) over.parentNode.removeChild(over);
+      S.turning = false;
+    }, 180);
+  }
+  over.onload = function(){ requestAnimationFrame(swap); };
+  over.onerror = function(){ over.onerror = null; over.src = mushUrl(n, true); };
+  box.appendChild(over);
+  over.src = mushUrl(n);
+  if (over.complete && over.naturalWidth) requestAnimationFrame(swap);
+  // the page we are moving to becomes the current one as soon as it is shown
+  S.cur = n;
+  $('r-title').textContent = 'صفحة ' + toAr(n);
+  $('r-sub').textContent = 'صفحة ' + toAr(n) + ' من 604';
+  mushPreload(n + dir); mushPreload(n);
+  S.pre = null;
+  api('apiPage', [n]).then(function(pg){ S.page = pg; }).catch(function(){});
+}
+function wireSwipe(){
+  var box = $('mpage');
+  if (!box) return;
+  var x0 = 0, y0 = 0, t0 = 0, moved = false;
+  box.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); moved = false;
+  }, { passive: true });
+  box.addEventListener('touchmove', function(e){
+    if (e.touches.length !== 1) return;
+    var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) moved = true;
+  }, { passive: true });
+  box.addEventListener('touchend', function(e){
+    if (!moved) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    if (Date.now() - t0 > 900) return;
+    turnPage(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+
 function renderPage(pg){
   var names = [];
   var h = '';
@@ -723,14 +794,16 @@ function renderPage(pg){
   for (i = 0; i < pg.b.length; i++){ if (pg.b[i].k === 's') names.push(pg.b[i].t); }
   if (S.set.style === 'mushaf'){
     var src = mushUrl(pg.n);
-    $('r-body').innerHTML = '<div class="mpage"><img id="mpage-img" src="' + src + '" alt="صفحة ' + toAr(pg.n) + '"></div>' +
-      '<div class="mhint">اضغط الصفحة للتكبير</div>';
+    $('r-body').innerHTML = '<div class="mpage" id="mpage"><img id="mpage-img" src="' + src + '" alt="صفحة ' + toAr(pg.n) + '"></div>' +
+      '<div class="mhint">اسحب لتقليب الصفحة · اضغط للتكبير</div>';
     var im = $('mpage-img');
     im.onerror = function(){
       if (this.getAttribute('data-fb') !== '1'){ this.setAttribute('data-fb', '1'); this.src = mushUrl(pg.n, true); }
     };
     im.onclick = function(){ openZoom(this.src); };
+    wireSwipe();
     prefetchMush(pg.n + 1);
+    prefetchMush(pg.n - 1);
   } else {
     for (i = 0; i < pg.b.length; i++){
       b = pg.b[i];
@@ -770,7 +843,7 @@ function doSave(){
       }
     } else if (r.reason === 'order'){
       btn.textContent = 'حفظ ✓';
-      toast('الصفحة دي محفوظة قبل كده');
+      toast('لازم تحفظ بالترتيب — صفحتك الجاية ' + toAr((r.pages || 0) + 1));
       loadPage((r.pages || 0) + 1);
     } else if (r.reason === 'done'){
       btn.textContent = 'حفظ ✓';

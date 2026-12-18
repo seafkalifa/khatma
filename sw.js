@@ -1,5 +1,5 @@
-var CACHE = 'khatma-v1';
-var CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+var CACHE = 'khatma-v2';
+var CORE = ['./', './index.html', './manifest.json', './kt-192.png', './kt-512.png', './kt-mask512.png'];
 var IMG_HOSTS = ['cdn.jsdelivr.net', 'raw.githubusercontent.com'];
 
 self.addEventListener('install', function (e) {

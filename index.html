@@ -168,6 +168,46 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .snav-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:18px;flex:1 1 auto;min-height:0}
 .snav-list::-webkit-scrollbar{display:none;width:0}
 .snav-list{scrollbar-width:none}
+
+/* ===== شكل الورقة ===== */
+body[data-paper="white"] .reader{background:#dcdcd8}
+body[data-paper="white"] #r-body{background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.28);margin:10px auto 0;max-width:560px}
+body[data-paper="white"] .qtext,body[data-paper="white"] .basmala{color:#15191b}
+body[data-paper="white"] .vn{color:#1c7a5e}
+body[data-paper="white"] .surahband{color:#1c7a5e;border-color:#e4e6e2}
+
+body[data-paper="cream"] .reader{background:#e3d8c1}
+body[data-paper="cream"] #r-body{background:#f9f2df;border-radius:14px;box-shadow:0 6px 20px rgba(80,60,20,.25);margin:10px auto 0;max-width:560px}
+body[data-paper="cream"] .qtext,body[data-paper="cream"] .basmala{color:#3b2f1d}
+body[data-paper="cream"] .vn{color:#a8792c}
+body[data-paper="cream"] .surahband{color:#8a5f22;border-color:#e6d9b8}
+
+body[data-paper="oldgold"] .reader{background:#d9cbaa}
+body[data-paper="oldgold"] #r-body{background:#f0e5c8;border:2px solid #c9a24a;border-radius:8px;margin:12px auto 0;max-width:552px;box-shadow:0 6px 22px rgba(70,50,15,.3);
+  background-image:radial-gradient(rgba(150,120,60,.10) 1px, transparent 1px),radial-gradient(rgba(150,120,60,.07) 1px, transparent 1px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
+body[data-paper="oldgold"] .qtext,body[data-paper="oldgold"] .basmala{color:#3a3020}
+body[data-paper="oldgold"] .vn{color:#9a6f22}
+body[data-paper="oldgold"] .surahband{color:#8a5f22;border-color:#d8c193}
+
+body[data-paper="dgreen"] .reader{background:#07130f}
+body[data-paper="dgreen"] #r-body{background:#0f241c;border-radius:14px;margin:10px auto 0;max-width:560px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+body[data-paper="dgreen"] .qtext,body[data-paper="dgreen"] .basmala{color:#e2f2e8}
+body[data-paper="dgreen"] .vn{color:#e0bb4f}
+body[data-paper="dgreen"] .surahband{color:#e0bb4f;border-color:#1d3a2f}
+
+body[data-paper="plain"] .reader{background:#f7f5ef}
+body[data-paper="plain"] #r-body{background:transparent;border:0;box-shadow:none;margin:0 auto;max-width:540px}
+body[data-paper="plain"] .qtext,body[data-paper="plain"] .basmala{color:#20262a}
+body[data-paper="plain"] .vn{color:#1c7a5e}
+body[data-paper="plain"] .surahband{color:#1c7a5e;border:0}
+
+body[data-paper="mashaf"] .reader{background:#e2d6bb}
+body[data-paper="mashaf"] #r-body{background:#fbf6e7;border:3px solid #c9a24a;border-radius:4px;margin:14px auto 0;max-width:544px;position:relative;
+  box-shadow:0 6px 22px rgba(70,50,15,.28), inset 0 0 0 1px #d9bb72}
+body[data-paper="mashaf"] #r-body::before{content:"";position:absolute;inset:6px;border:1px solid #d9bb72;border-radius:2px;pointer-events:none}
+body[data-paper="mashaf"] .qtext,body[data-paper="mashaf"] .basmala{color:#33291a}
+body[data-paper="mashaf"] .vn{color:#9a6f22}
+body[data-paper="mashaf"] .surahband{color:#8a5f22;border-color:#e3d3ae}
 .snavrow{display:flex;align-items:center;gap:10px;padding:9px 14px;border:0;background:transparent;width:100%;text-align:right;font:inherit;color:#eaf3ee;cursor:pointer}
 .snavrow .nn{width:26px;height:26px;border-radius:8px;background:#1b2622;color:#9fb3aa;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;flex:0 0 auto}
 .snavrow .nt{flex:1;min-width:0;display:block}
@@ -672,6 +712,17 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <button class="chip" data-style="page">صفحة عثمانية</button>
       <button class="chip" data-style="modern">قراءة حديثة</button>
     </div>
+
+    <div class="lbl">شكل الورقة</div>
+    <div class="chips" id="f-paper">
+      <button class="chip" data-paper="none">زي دلوقتي</button>
+      <button class="chip" data-paper="white">ورقة بيضا</button>
+      <button class="chip" data-paper="cream">ورقة كريمي</button>
+      <button class="chip" data-paper="oldgold">ورق قديم بإطار</button>
+      <button class="chip" data-paper="dgreen">أخضر غامق</button>
+      <button class="chip" data-paper="plain">بدون حدود</button>
+      <button class="chip" data-paper="mashaf">إطار مصحف</button>
+    </div>
     <div id="mush-note" style="display:none;font-size:12.5px;color:var(--muted);margin:-4px 0 16px;line-height:1.5">في وضع المصحف الصفحة صورة من المصحف، وإعدادات الخط بتشتغل في وضعي النص.
     </div>
 
@@ -712,7 +763,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
 
 <script>
 var S = {phone:'', me:null, board:[], cur:0, page:null, busy:false, pre:null, season:null,
-  set:{font:"Noto Naskh Arabic", size:24, line:2.05, style:'mushaf', night:0, reciter:'Husary_128kbps'}};
+  set:{font:"Noto Naskh Arabic", size:24, line:2.05, style:'mushaf', night:0, reciter:'Husary_128kbps', paper:'none'}};
 (function(){
   try {
     var j = JSON.parse(localStorage.getItem('kt_set') || 'null');
@@ -723,6 +774,7 @@ var S = {phone:'', me:null, board:[], cur:0, page:null, busy:false, pre:null, se
       if (j.style) S.set.style = String(j.style);
       if (j.night) S.set.night = Number(j.night) ? 1 : 0;
       if (j.reciter) S.set.reciter = String(j.reciter);
+      if (j.paper) S.set.paper = String(j.paper);
     }
   } catch (e) {}
 })();
@@ -736,6 +788,14 @@ function applySet(){
   if (rb) rb.className = 'rbody style-' + (st.style === 'modern' ? 'modern' : (st.style === 'mushaf' ? 'mushaf' : 'page'));
   if ($('mush-note')) $('mush-note').style.display = (st.style === 'mushaf' ? 'block' : 'none');
   document.body.className = st.night ? 'night' : '';
+  document.body.setAttribute('data-paper', st.paper || 'none');
+  list = document.querySelectorAll('#f-paper .chip');
+  for (i = 0; i < list.length; i++) list[i].className = 'chip' + (list[i].getAttribute('data-paper') === (st.paper || 'none') ? ' on' : '');
+  setTimeout(fitReaderPad, 30);
+  list = document.querySelectorAll('#f-paper .chip');
+  for (i = 0; i < list.length; i++) (function(btn){
+    btn.onclick = function(){ S.set.paper = btn.getAttribute('data-paper'); applySet(); saveSet(); };
+  })(list[i]);
   list = document.querySelectorAll('#f-night .chip');
   for (i = 0; i < list.length; i++) list[i].className = 'chip' + (Number(list[i].getAttribute('data-night')) === (st.night ? 1 : 0) ? ' on' : '');
   var i, list;
@@ -1364,6 +1424,7 @@ function openReaderPage(n){
   S.browse = true;
   $('reader').className = 'reader on';
   document.body.style.overflow = 'hidden';
+  setTimeout(fitReaderPad, 40);
   loadPage(n);
 }
 
@@ -1578,14 +1639,25 @@ function chainMark(){
   var si = surahOf(S.cur || 1);
   if ($('ch-title')) $('ch-title').textContent = 'سورة ' + SURAHS[si][0] + ' · صفحة ' + toAr(S.cur || 1);
 }
+function fitReaderPad(){
+  var rb = $('r-body'); if (!rb) return;
+  var sb = document.querySelector('.savebar');
+  var ch = $('chain');
+  var h = (sb ? sb.offsetHeight : 0);
+  if (ch && ch.className.indexOf('off') < 0) h += ch.offsetHeight;
+  rb.style.paddingBottom = Math.round(Math.max(130, h + 34)) + 'px';
+}
+window.addEventListener('resize', function(){ fitReaderPad(); });
+
 function chainShow(){
   chainBuild();
   var c = $('chain');
   if (!c) return;
   chainMark();
   c.className = 'chain';
+  fitReaderPad();
   clearTimeout(CH.timer);
-  if (!CH.pinned) CH.timer = setTimeout(function(){ var el = $('chain'); if (el) el.className = 'chain off'; }, 3200);
+  if (!CH.pinned) CH.timer = setTimeout(function(){ var el = $('chain'); if (el) el.className = 'chain off'; fitReaderPad(); }, 3200);
 }
 function chainToggle(){
   CH.pinned = !CH.pinned;

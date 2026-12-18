@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f7b5f">
 <title>تحدي الختمة</title>
+<link rel="manifest" href="manifest.json">
+<meta name="application-name" content="تحدي الختمة">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الختمة">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&amp;family=Amiri:wght@700&amp;family=Noto+Naskh+Arabic:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -144,6 +151,31 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .srow{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:11px 13px;font:inherit;color:var(--ink);font-size:15px}
 .srow .sn{color:var(--muted);font-size:12.5px}
 .srow.cur{border-color:var(--accent2);background:rgba(18,130,99,.18)}
+.rhead .ttlbtn{background:transparent;border:0;font:inherit;color:inherit;padding:0 4px;text-align:right;display:flex;flex-direction:column;align-items:flex-start;cursor:pointer}
+.snav{position:fixed;inset:0;z-index:60;display:none}
+.snav.on{display:block}
+.snav-bd{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .22s}
+.snav.on .snav-bd{opacity:1}
+.snav-p{position:absolute;left:0;right:0;bottom:0;max-height:84%;background:#101a16;border-top:1px solid rgba(224,187,79,.28);border-radius:20px 20px 0 0;display:flex;flex-direction:column;transform:translateY(103%);transition:transform .27s cubic-bezier(.2,.8,.2,1);box-shadow:0 -18px 40px rgba(0,0,0,.55)}
+.snav.on .snav-p{transform:translateY(0)}
+.snav-grab{width:38px;height:4px;border-radius:9px;background:#2b3a34;margin:9px auto 2px;flex:0 0 auto}
+.snav-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 8px;flex:0 0 auto}
+.snav-hd b{font-size:16px;color:#e0bb4f}
+.snav-hd span{font-size:12px;color:#9fb3aa}
+.snav-sr{padding:0 16px 10px;flex:0 0 auto}
+.snav-sr input{width:100%;background:#141d19;border:1px solid #243029;border-radius:12px;padding:11px 12px;color:#eaf3ee;font:inherit;font-size:13px;outline:none;box-sizing:border-box}
+.snav-sr input::placeholder{color:#7f948c}
+.snav-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:18px;flex:1 1 auto;min-height:0}
+.snavrow{display:flex;align-items:center;gap:10px;padding:9px 14px;border:0;background:transparent;width:100%;text-align:right;font:inherit;color:#eaf3ee;cursor:pointer}
+.snavrow .nn{width:26px;height:26px;border-radius:8px;background:#1b2622;color:#9fb3aa;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;flex:0 0 auto}
+.snavrow .nt{flex:1;min-width:0;display:block}
+.snavrow .nm{display:block;font-size:14px;font-weight:700}
+.snavrow .ns{display:block;font-size:11px;color:#9fb3aa;margin-top:1px}
+.snavrow.cur{background:rgba(18,130,99,.18)}
+.snavrow.cur .nn{background:rgba(224,187,79,.25);color:#e0bb4f}
+.snavrow.cur .nm{color:#e0bb4f}
+.snavrow .snavhere{font-size:10px;font-weight:800;color:#8fd8bd;flex:0 0 auto}
+.snav-empty{padding:26px 16px;text-align:center;color:#9fb3aa;font-size:13px}
 .streak{display:inline-block;font-size:12px;font-weight:700;color:var(--gold);background:rgba(224,187,79,.1);border:1px solid rgba(224,187,79,.25);border-radius:999px;padding:2px 9px;margin-top:6px}
 .todayline{display:block;width:100%;margin:10px auto 0;font-family:inherit;font-size:13px;font-weight:800;border-radius:12px;padding:9px 12px;cursor:pointer;
   background:rgba(18,130,99,.14);border:1px solid rgba(18,130,99,.5);color:#9fe6c9}
@@ -169,6 +201,14 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .certbtns{display:flex;gap:8px;max-width:520px;margin:14px auto 0;width:100%}
 .certbtns .btn{margin-top:0;flex:1}
 .certnote{max-width:520px;margin:10px auto 20px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+.installnote{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 4px}
+.nmpencil{display:inline-block;margin-right:6px;font-size:12px;color:var(--muted);cursor:pointer;vertical-align:middle}
+.orsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:0 0 12px}
+.orsep:before,.orsep:after{content:'';flex:1;height:1px;background:var(--line)}
+.linkpick{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--soft);border:1px solid var(--line);
+  border-radius:13px;padding:11px 12px;margin-bottom:8px;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.linkpick:active{transform:scale(.99)}
+.linkpick small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:2px}
 .todayline.done{background:rgba(224,187,79,.08);border-color:rgba(224,187,79,.28);color:var(--gold);cursor:default}
 .mpage{aspect-ratio:1260 / 2038}
 html{background:#0b0f0e}
@@ -373,6 +413,11 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     </div>
 
     <div class="card">
+      <div id="gbtn-wrap" style="margin-bottom:14px">
+        <div id="gbtn"></div>
+        <div id="gbtn-msg" class="msg"></div>
+      </div>
+      <div class="orsep"><span>أو برقم تليفونك</span></div>
       <label for="phone">رقم التليفون</label>
       <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx">
       <button id="btn-login" class="btn primary">دخول</button>
@@ -418,12 +463,8 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <button class="iconbtn" id="pages-back">→</button>
     </div>
     <div class="note-box">التصفح هنا للقراءة بس. النقاط بتيجي من حفظ صفحتك الجاية بالترتيب، والتصفح مش بينقص أي حاجة عندك.</div>
-    <div class="seg">
-      <button class="segbtn on" data-tab="grid">الصفحات</button>
-      <button class="segbtn" data-tab="surah">السور</button>
-    </div>
+    <button class="btn ghost" id="pages-surah-btn" style="margin-bottom:12px">كل السور</button>
     <div class="pgrid" id="pages-grid"></div>
-    <div class="slist" id="pages-surah" style="display:none"></div>
   </section>
 
   <section id="v-admin" class="view">
@@ -470,7 +511,26 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     </div>
   </div>
 
-  <div class="sheet" id="esheet">
+  <div class="sheet" id="lsheet">
+  <div class="sheet-in">
+    <div class="sheet-hd"><b>انت مين في التحدي؟</b><button class="iconbtn" id="lsheet-x">✕</button></div>
+    <div class="adm-sub" id="lsheet-sub">دلوقتي بنربط حساب جوجل باسمك عشان متكتبش رقمك كل مرة. اختار اسمك من اللستة.</div>
+    <div id="lsheet-list" style="max-height:52vh;overflow-y:auto"></div>
+    <div id="lsheet-msg" class="msg"></div>
+  </div>
+</div>
+
+<div class="sheet" id="nsheet">
+  <div class="sheet-in">
+    <div class="sheet-hd"><b>غيّر اسمك</b><button class="iconbtn" id="nsheet-x">✕</button></div>
+    <div class="adm-sub">الاسم ده اللي بيظهر لكل الناس في الترتيب.</div>
+    <input id="ns-name" type="text" maxlength="24" placeholder="اسمك" style="margin-bottom:12px">
+    <button class="btn primary" id="ns-save">حفظ</button>
+    <div id="ns-msg" class="msg"></div>
+  </div>
+</div>
+
+<div class="sheet" id="esheet">
     <div class="sheet-in">
       <div class="sheet-hd"><b id="es-name">تعديل النقاط</b><button class="iconbtn" id="esheet-x">✕</button></div>
       <div class="adm-sub">اكتب عدد النقاط اللي عايزه بالظبط.</div>
@@ -495,6 +555,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <div class="me-hero">
         <div class="av xl" id="me-photo">؟</div>
         <div class="me-name" id="me-name"></div>
+        <div><button class="linkbtn" id="btn-rename" style="font-size:12px;padding:2px 6px">✏️ غيّر اسمك</button></div>
         <div class="me-sub" id="me-sub"></div>
         <div id="me-streak"></div>
         <div id="me-today"></div>
@@ -535,7 +596,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
 <div class="reader" id="reader">
   <div class="rhead">
     <button class="iconbtn" id="btn-back">→</button>
-    <div class="ttl"><b id="r-title">—</b><span id="r-sub">—</span></div>
+    <button class="ttl ttlbtn" id="r-titlebtn" aria-label="اختار سورة"><b id="r-title">—</b><span id="r-sub">—</span></button>
     <button class="iconbtn" id="btn-listen" title="اسمع الصفحة" aria-label="اسمع الصفحة">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.6"/><rect x="17" y="13" width="4" height="7" rx="1.6"/></svg>
     </button>
@@ -564,6 +625,17 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="inner">
       <button class="btn primary" id="btn-save">حفظ ✓</button>
     </div>
+  </div>
+</div>
+
+<div class="snav" id="snav">
+  <div class="snav-bd" id="snav-bd"></div>
+  <div class="snav-p">
+    <div class="snav-grab"></div>
+    <div class="snav-hd"><b>السور</b><span id="snav-meta">—</span></div>
+    <div class="snav-sr"><input id="snav-q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="دوّر على سورة…"></div>
+    <div class="snav-list" id="snav-list"></div>
+    <div class="snav-empty" id="snav-empty" style="display:none">مفيش سورة بالاسم ده</div>
   </div>
 </div>
 
@@ -613,6 +685,10 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <button class="chip" data-night="0">مقفول</button>
       <button class="chip" data-night="1">مفتوح</button>
     </div>
+
+    <div class="lbl">على الموبايل</div>
+    <button class="btn ghost" id="btn-install" style="margin-top:0">ضيف الموقع على الشاشة الرئيسية</button>
+    <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
   </div>
@@ -733,6 +809,9 @@ function apiMap(fn, a){
                             return { action: 'request', p: { name: pl.name, phone: pl.phone, photo: pl.photo } };
     case 'apiHeartbeat':    return { action: 'heartbeat', p: { phone: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiPresence':     return { action: 'presence', p: {} };
+    case 'apiRename':       return { action: 'rename', p: { phone: a[0], name: a[1] } };
+    case 'apiGoogleLogin':  return { action: 'glogin', p: { token: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
+    case 'apiGoogleLink':   return { action: 'glink', p: { token: a[0], phone: a[1], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiAdmin':        var ap = a[0] || {};
                             return { action: 'admin', p: ap };
   }
@@ -921,6 +1000,150 @@ function doLogin(){
 }
 
  
+/* ---------------- الدخول بحساب جوجل ---------------- */
+var GID_CLIENT = '604020215113-nd0dj8ove16du4qmptn26d57igjd5ruj.apps.googleusercontent.com';
+var G = { cred: null, busy: false };
+
+function googleInit(){
+  var s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.async = true;
+  s.onload = function(){
+    try {
+      google.accounts.id.initialize({ client_id: GID_CLIENT, callback: googleCred, auto_select: false, cancel_on_tap_outside: true });
+      var w = $('gbtn');
+      if (w){
+        google.accounts.id.renderButton(w, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'ar', width: 320 });
+      }
+    } catch(e){}
+  };
+  s.onerror = function(){ var m = $('gbtn-msg'); if (m) m.textContent = 'الدخول بجوجل مش متاح دلوقتي'; };
+  document.head.appendChild(s);
+}
+
+function googleCred(res){
+  if (!res || !res.credential){ return; }
+  G.cred = res.credential;
+  var m = $('gbtn-msg');
+  if (m) m.textContent = '…';
+  api('apiGoogleLogin', [res.credential]).then(function(r){
+    if (m) m.textContent = '';
+    if (r && r.ok){ googleEnter(r); return; }
+    if (r && r.reason === 'link'){
+      googleAskLink(r);
+      return;
+    }
+    if (r && r.reason === 'unknown'){
+      if (m) m.textContent = 'حساب جوجل ده مش في التحدي. اطلب انضمام تحت وانتظر الموافقة.';
+      var jn = $('j-name'); if (jn && r.gname) jn.value = r.gname;
+      var jp = $('join'); if (jp) jp.className = 'card';
+      return;
+    }
+    if (m) m.textContent = (r && r.reason === 'bad_token') ? 'جوجل رفض التحقق، جرب تاني' : 'مش عارف أدخل بحساب جوجل دلوقتي';
+  }).catch(function(){ if (m) m.textContent = 'النت مش مظبوط'; });
+}
+
+function googleEnter(r){
+  S.phone = r.me.phone; S.me = r.me; S.board = r.board || []; S.season = r.season;
+  mergeServerSet(r.me); applySet();
+  try { localStorage.setItem('kt_phone', r.me.phone); localStorage.setItem('kt_me', JSON.stringify(r.me)); } catch(e){}
+  if (r.presence != null) setPresence(r.presence);
+  renderProfile(); show('v-profile');
+  presenceStart(r.me.phone);
+  setTimeout(queueFlush, 2000);
+  window.scrollTo(0, 0);
+}
+
+function googleAskLink(r){
+  var host = $('lsheet-list');
+  if (!host) return;
+  var list = r.candidates || [];
+  var h = '';
+  if (r.gname) h += '<div class="adm-sub" style="margin-bottom:10px">حساب جوجل: <b style="color:var(--gold)">' + esc(r.gname) + '</b></div>';
+  for (var i = 0; i < list.length; i++){
+    h += '<button class="linkpick" data-ph="' + esc(list[i].phone) + '">' + esc(list[i].name) +
+         '<small>رقمك بينتهي بـ ' + esc(list[i].tail) + '</small></button>';
+  }
+  if (!h) h = '<div class="loading">مفيش أسماء متاحة للربط</div>';
+  host.innerHTML = h;
+  $('lsheet-msg').textContent = '';
+  $('lsheet').className = 'sheet on';
+}
+
+/* ---------------- الموبايل: تطبيق + من غير نت ---------------- */
+var PWA = { deferred: null, queued: 0 };
+
+function pwaInit(){
+  if ('serviceWorker' in navigator && location.protocol === 'https:'){
+    try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch(e){}
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    PWA.deferred = e;
+    var b = $('btn-install');
+    if (b) b.style.display = '';
+  });
+  window.addEventListener('appinstalled', function(){
+    PWA.deferred = null;
+    toast('اتضاف على الشاشة');
+  });
+  var b = $('btn-install');
+  if (b){
+    b.onclick = function(){
+      if (PWA.deferred){
+        PWA.deferred.prompt();
+        PWA.deferred = null;
+      } else {
+        $('install-note').textContent = (navigator.userAgent.indexOf('iPhone') > -1 || navigator.userAgent.indexOf('iPad') > -1)
+          ? 'على الآيفون: اضغط زرار المشاركة تحت، وبعدين "إضافة إلى الشاشة الرئيسية".'
+          : 'من قايمة المتصفح (⋮) اختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".';
+      }
+    };
+  }
+}
+
+/* ---- حفظ من غير نت: بيتخزن على الموبايل ويطلع أول ما النت يرجع ---- */
+function queueSave(page){
+  try {
+    var q = JSON.parse(localStorage.getItem('kt_queue') || '[]');
+    q.push({ page: page, ts: Date.now() });
+    localStorage.setItem('kt_queue', JSON.stringify(q));
+    PWA.queued = q.length;
+  } catch(e){}
+}
+function queueLen(){
+  try { return (JSON.parse(localStorage.getItem('kt_queue') || '[]')).length; } catch(e){ return 0; }
+}
+function queueFlush(){
+  if (!S.phone) return;
+  var q;
+  try { q = JSON.parse(localStorage.getItem('kt_queue') || '[]'); } catch(e){ q = []; }
+  if (!q.length) return;
+  var item = q[0];
+  api('apiSave', [S.phone, item.page]).then(function(r){
+    if (r && r.ok){
+      var rest = q.slice(1);
+      try { localStorage.setItem('kt_queue', JSON.stringify(rest)); } catch(e){}
+      if (S.me){ S.me.pages = r.pages; S.me.points = r.points; S.me.juz = r.juz; S.me.today = 1; renderProfile(); }
+      if (rest.length) setTimeout(queueFlush, 800);
+      else toast('اتحفظت الصفحات اللي كانت مستنية');
+    } else if (r && (r.reason === 'order' || r.reason === 'done')){
+      var rest2 = q.slice(1);
+      try { localStorage.setItem('kt_queue', JSON.stringify(rest2)); } catch(e){}
+      if (rest2.length) setTimeout(queueFlush, 800);
+    }
+  }).catch(function(){});
+}
+window.addEventListener('online', function(){ setTimeout(queueFlush, 1200); });
+
+function renameOpen(){
+  if (!S.me) return;
+  $('ns-name').value = S.me.name || '';
+  $('ns-msg').textContent = '';
+  $('nsheet').className = 'sheet on';
+  setTimeout(function(){ try { $('ns-name').focus(); } catch(e){} }, 250);
+}
+
 /* ---------------- الشارات والشهادة ---------------- */
 var JUZ_START = [1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -1240,6 +1463,83 @@ function closeZoom(){
 }
 
 var CH = { timer: null, pinned: false, built: false };
+var AY = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+function arNorm(t){
+  return String(t || '').replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0629/g,'\u0647')
+    .replace(/\u0649/g,'\u064A').replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A')
+    .replace(/\s+/g,' ').trim();
+}
+var NS_BUILT = false;
+function buildSurahNav(){
+  if (NS_BUILT) return;
+  var l = $('snav-list'); if (!l) return;
+  var h = '';
+  for (var i = 0; i < SURAHS.length; i++){
+    h += '<button class="snavrow" data-i="' + i + '">' +
+      '<span class="nn">' + toAr(i + 1) + '</span>' +
+      '<span class="nt"><span class="nm">' + esc(SURAHS[i][0]) + '</span>' +
+      '<span class="ns">' + toAr(AY[i] || 0) + ' \u0622\u064A\u0629 \u00b7 \u0635\u0641\u062D\u0629 ' + toAr(SURAHS[i][1]) + '</span></span>' +
+      '<span class="snavhere" style="display:none">\u0627\u0646\u062A \u0647\u0646\u0627</span></button>';
+  }
+  l.innerHTML = h;
+  l.onclick = function(e){
+    var b = e.target;
+    while (b && b !== l && !(b.classList && b.classList.contains('snavrow'))) b = b.parentNode;
+    if (b && b.classList && b.classList.contains('snavrow')){
+      var i = Number(b.getAttribute('data-i'));
+      if (SURAHS[i]) { closeSurahNav(); openReaderPage(SURAHS[i][1]); }
+    }
+  };
+  NS_BUILT = true;
+}
+function nsMark(){
+  var curI = surahOf(S.cur || 1);
+  var rows = document.querySelectorAll('#snav-list .snavrow');
+  for (var i = 0; i < rows.length; i++){
+    var on = Number(rows[i].getAttribute('data-i')) === curI;
+    if (on) rows[i].classList.add('cur'); else rows[i].classList.remove('cur');
+    var h = rows[i].querySelector('.here');
+    if (h) h.style.display = on ? 'block' : 'none';
+  }
+  if ($('snav-meta')) $('snav-meta').textContent = '\u0635\u0641\u062D\u0629 ' + toAr(S.cur || 1) + ' \u00b7 \u0633\u0648\u0631\u0629 ' + SURAHS[curI][0];
+  return curI;
+}
+function nsFilter(){
+  var raw = $('snav-q').value.trim();
+  var q = arNorm(raw);
+  var rows = document.querySelectorAll('#snav-list .snavrow');
+  var shown = 0;
+  for (var i = 0; i < rows.length; i++){
+    var k = Number(rows[i].getAttribute('data-i'));
+    var ok = !q || arNorm(SURAHS[k][0]).indexOf(q) > -1 || String(k + 1) === raw || toAr(k + 1) === raw;
+    rows[i].style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  }
+  if ($('snav-empty')) $('snav-empty').style.display = shown ? 'none' : 'block';
+}
+function openSurahNav(){
+  buildSurahNav();
+  nsMark();
+  $('snav-q').value = '';
+  nsFilter();
+  $('snav').className = 'snav on';
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){
+    var row = document.querySelector('#snav-list .snavrow.cur');
+    var L = $('snav-list');
+    if (row && L){
+      try { row.scrollIntoView({ block: 'center' }); } catch (e) { L.scrollTop = Math.max(0, row.offsetTop - L.clientHeight / 2); }
+    }
+  }, 80);
+}
+function closeSurahNav(){
+  var sh = $('snav'); if (!sh || sh.className.indexOf('on') < 0) return;
+  sh.className = 'snav';
+  var rd = $('reader');
+  if (!(rd && rd.className.indexOf('on') > -1)) document.body.style.overflow = '';
+}
+
 function surahOf(n){
   var idx = 0;
   for (var i = 0; i < SURAHS.length; i++) { if (SURAHS[i][1] <= n) idx = i; }
@@ -1533,7 +1833,13 @@ function doSave(){
     S.busy = false; btn.disabled = false; btn.textContent = 'حفظ ✓';
     S.me.pages = prev.pages; S.me.points = prev.points; S.me.juz = prev.juz;
     renderProfile();
-    saveErr(true);
+    /* النت قطع: الصفحة بتتحفظ على الموبايل وتطلع لوحدها أول ما يرجع */
+    if (okOrder){
+      queueSave(page);
+      toast('النت واقف — الصفحة اتخزنت وهتتحفظ لوحدها أول ما النت يرجع');
+    } else {
+      saveErr(true);
+    }
   });
 }
 
@@ -1596,6 +1902,44 @@ $('btn-login').onclick = doLogin;
 $('phone').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
 $('btn-join').onclick = doJoin;
 $('btn-read').onclick = openReader;
+$('lsheet-x').onclick = function(){ $('lsheet').className = 'sheet'; };
+$('lsheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
+$('lsheet-list').onclick = function(e){
+  var b = e.target.closest ? e.target.closest('button') : null;
+  if (!b || !G.cred) return;
+  var ph = b.getAttribute('data-ph');
+  $('lsheet-msg').textContent = '…';
+  api('apiGoogleLink', [G.cred, ph]).then(function(r){
+    if (r && r.ok){
+      $('lsheet').className = 'sheet';
+      googleEnter(r);
+      toast('اتربط حسابك');
+    } else {
+      $('lsheet-msg').textContent = 'مش عارف أربطه، جرب تاني';
+    }
+  }).catch(function(){ $('lsheet-msg').textContent = 'النت مش مظبوط'; });
+};
+$('btn-rename').onclick = renameOpen;
+$('nsheet-x').onclick = function(){ $('nsheet').className = 'sheet'; };
+$('nsheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
+$('ns-save').onclick = function(){
+  var v = $('ns-name').value.trim().replace(/\s+/g, ' ');
+  if (v.length < 2){ $('ns-msg').textContent = 'اكتب اسم على الأقل حرفين'; return; }
+  if (v.length > 24){ $('ns-msg').textContent = 'الاسم طويل، خليه أقصر'; return; }
+  $('ns-msg').textContent = '…';
+  api('apiRename', [S.phone, v]).then(function(r){
+    if (r && r.ok){
+      S.me.name = r.name;
+      try { localStorage.setItem('kt_me', JSON.stringify(S.me)); } catch(e){}
+      $('nsheet').className = 'sheet';
+      renderProfile();
+      toast('اتغير اسمك');
+      api('apiLogin', [S.phone]).then(function(l){ if (l && l.ok){ S.me = l.me; S.board = l.board || []; renderProfile(); } }).catch(function(){});
+    } else {
+      $('ns-msg').textContent = 'مش عارف أغيره، جرب تاني';
+    }
+  }).catch(function(){ $('ns-msg').textContent = 'النت مش مظبوط'; });
+};
 $('cert-open').onclick = certOpen;
 $('cert-x').onclick = function(){ $('cert').className = 'certwrap'; };
 $('cert-dl').onclick = function(){
@@ -1617,6 +1961,12 @@ $('cert-share').onclick = function(){
   });
 };
 $('btn-pages').onclick = openPages;
+$('pages-surah-btn').onclick = function(){ openSurahNav(); };
+$('r-titlebtn').onclick = function(){ openSurahNav(); };
+$('snav-bd').onclick = closeSurahNav;
+$('snav-q').oninput = nsFilter;
+$('snav-q').onkeydown = function(e){ if (e.key === 'Enter'){ var f = document.querySelector('#snav-list .snavrow'); if (f) f.click(); } };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSurahNav(); });
 $('pages-back').onclick = function(){ renderProfile(); show('v-profile'); };
 (function(){
   var segs = document.querySelectorAll('.segbtn');
@@ -1904,6 +2254,8 @@ function admRemember(pass){
 
 (function boot(){
   applySet();
+  pwaInit();
+  googleInit();
   loadIp();
   if (['Amiri Quran','Scheherazade New','Lateef'].indexOf(S.set.font) > -1) ensureQuranFonts();
   var saved = '', cached = null;
@@ -1926,6 +2278,7 @@ function admRemember(pass){
       if (r.presence != null) setPresence(r.presence);
       renderProfile(); show('v-profile');
       presenceStart(saved);
+      setTimeout(queueFlush, 2500);
       return;
     }
     if (r && (r.reason === 'unknown' || r.reason === 'pending')){

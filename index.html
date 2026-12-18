@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f7b5f">
 <title>تحدي الختمة</title>
+<link rel="manifest" href="manifest.json">
+<meta name="application-name" content="تحدي الختمة">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الختمة">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&amp;family=Amiri:wght@700&amp;family=Noto+Naskh+Arabic:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -169,6 +176,8 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .certbtns{display:flex;gap:8px;max-width:520px;margin:14px auto 0;width:100%}
 .certbtns .btn{margin-top:0;flex:1}
 .certnote{max-width:520px;margin:10px auto 20px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+.installnote{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 4px}
+.nmpencil{display:inline-block;margin-right:6px;font-size:12px;color:var(--muted);cursor:pointer;vertical-align:middle}
 .todayline.done{background:rgba(224,187,79,.08);border-color:rgba(224,187,79,.28);color:var(--gold);cursor:default}
 .mpage{aspect-ratio:1260 / 2038}
 html{background:#0b0f0e}
@@ -470,7 +479,17 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     </div>
   </div>
 
-  <div class="sheet" id="esheet">
+  <div class="sheet" id="nsheet">
+  <div class="sheet-in">
+    <div class="sheet-hd"><b>غيّر اسمك</b><button class="iconbtn" id="nsheet-x">✕</button></div>
+    <div class="adm-sub">الاسم ده اللي بيظهر لكل الناس في الترتيب.</div>
+    <input id="ns-name" type="text" maxlength="24" placeholder="اسمك" style="margin-bottom:12px">
+    <button class="btn primary" id="ns-save">حفظ</button>
+    <div id="ns-msg" class="msg"></div>
+  </div>
+</div>
+
+<div class="sheet" id="esheet">
     <div class="sheet-in">
       <div class="sheet-hd"><b id="es-name">تعديل النقاط</b><button class="iconbtn" id="esheet-x">✕</button></div>
       <div class="adm-sub">اكتب عدد النقاط اللي عايزه بالظبط.</div>
@@ -495,6 +514,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <div class="me-hero">
         <div class="av xl" id="me-photo">؟</div>
         <div class="me-name" id="me-name"></div>
+        <div><button class="linkbtn" id="btn-rename" style="font-size:12px;padding:2px 6px">✏️ غيّر اسمك</button></div>
         <div class="me-sub" id="me-sub"></div>
         <div id="me-streak"></div>
         <div id="me-today"></div>
@@ -613,6 +633,10 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <button class="chip" data-night="0">مقفول</button>
       <button class="chip" data-night="1">مفتوح</button>
     </div>
+
+    <div class="lbl">على الموبايل</div>
+    <button class="btn ghost" id="btn-install" style="margin-top:0">ضيف الموقع على الشاشة الرئيسية</button>
+    <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
   </div>
@@ -733,6 +757,7 @@ function apiMap(fn, a){
                             return { action: 'request', p: { name: pl.name, phone: pl.phone, photo: pl.photo } };
     case 'apiHeartbeat':    return { action: 'heartbeat', p: { phone: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiPresence':     return { action: 'presence', p: {} };
+    case 'apiRename':       return { action: 'rename', p: { phone: a[0], name: a[1] } };
     case 'apiAdmin':        var ap = a[0] || {};
                             return { action: 'admin', p: ap };
   }
@@ -921,6 +946,80 @@ function doLogin(){
 }
 
  
+/* ---------------- الموبايل: تطبيق + من غير نت ---------------- */
+var PWA = { deferred: null, queued: 0 };
+
+function pwaInit(){
+  if ('serviceWorker' in navigator && location.protocol === 'https:'){
+    try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch(e){}
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    PWA.deferred = e;
+    var b = $('btn-install');
+    if (b) b.style.display = '';
+  });
+  window.addEventListener('appinstalled', function(){
+    PWA.deferred = null;
+    toast('اتضاف على الشاشة');
+  });
+  var b = $('btn-install');
+  if (b){
+    b.onclick = function(){
+      if (PWA.deferred){
+        PWA.deferred.prompt();
+        PWA.deferred = null;
+      } else {
+        $('install-note').textContent = (navigator.userAgent.indexOf('iPhone') > -1 || navigator.userAgent.indexOf('iPad') > -1)
+          ? 'على الآيفون: اضغط زرار المشاركة تحت، وبعدين "إضافة إلى الشاشة الرئيسية".'
+          : 'من قايمة المتصفح (⋮) اختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".';
+      }
+    };
+  }
+}
+
+/* ---- حفظ من غير نت: بيتخزن على الموبايل ويطلع أول ما النت يرجع ---- */
+function queueSave(page){
+  try {
+    var q = JSON.parse(localStorage.getItem('kt_queue') || '[]');
+    q.push({ page: page, ts: Date.now() });
+    localStorage.setItem('kt_queue', JSON.stringify(q));
+    PWA.queued = q.length;
+  } catch(e){}
+}
+function queueLen(){
+  try { return (JSON.parse(localStorage.getItem('kt_queue') || '[]')).length; } catch(e){ return 0; }
+}
+function queueFlush(){
+  if (!S.phone) return;
+  var q;
+  try { q = JSON.parse(localStorage.getItem('kt_queue') || '[]'); } catch(e){ q = []; }
+  if (!q.length) return;
+  var item = q[0];
+  api('apiSave', [S.phone, item.page]).then(function(r){
+    if (r && r.ok){
+      var rest = q.slice(1);
+      try { localStorage.setItem('kt_queue', JSON.stringify(rest)); } catch(e){}
+      if (S.me){ S.me.pages = r.pages; S.me.points = r.points; S.me.juz = r.juz; S.me.today = 1; renderProfile(); }
+      if (rest.length) setTimeout(queueFlush, 800);
+      else toast('اتحفظت الصفحات اللي كانت مستنية');
+    } else if (r && (r.reason === 'order' || r.reason === 'done')){
+      var rest2 = q.slice(1);
+      try { localStorage.setItem('kt_queue', JSON.stringify(rest2)); } catch(e){}
+      if (rest2.length) setTimeout(queueFlush, 800);
+    }
+  }).catch(function(){});
+}
+window.addEventListener('online', function(){ setTimeout(queueFlush, 1200); });
+
+function renameOpen(){
+  if (!S.me) return;
+  $('ns-name').value = S.me.name || '';
+  $('ns-msg').textContent = '';
+  $('nsheet').className = 'sheet on';
+  setTimeout(function(){ try { $('ns-name').focus(); } catch(e){} }, 250);
+}
+
 /* ---------------- الشارات والشهادة ---------------- */
 var JUZ_START = [1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -1004,7 +1103,7 @@ function drawCert(preview){
   g.fillText('لإتمامه قراءة المصحف الكريم كاملًا', W / 2, 720);
   g.font = '700 46px "Noto Naskh Arabic","Amiri",serif';
   g.fillStyle = '#1f7a5f';
-  g.fillText('٦٠٤ صفحة · ٣٠ جزءًا', W / 2, 790);
+  g.fillText('604 صفحة · 30 جزءًا', W / 2, 790);
 
   g.fillStyle = ink;
   g.font = '400 32px "Noto Naskh Arabic","Amiri",serif';
@@ -1021,7 +1120,7 @@ function drawCert(preview){
 
   g.fillStyle = gold;
   g.font = '600 26px "Noto Naskh Arabic","Amiri",serif';
-  g.fillText('تحدي الختمة · سنة ' + toAr((S.season && S.season.start_txt) ? S.season.start_txt : '1448'), W / 2, 1130);
+  g.fillText('تحدي الختمة · موسم ' + ((S.season && S.season.start_txt) ? S.season.start_txt : '1448'), W / 2, 1130);
 
   if (preview){
     g.save();
@@ -1533,7 +1632,13 @@ function doSave(){
     S.busy = false; btn.disabled = false; btn.textContent = 'حفظ ✓';
     S.me.pages = prev.pages; S.me.points = prev.points; S.me.juz = prev.juz;
     renderProfile();
-    saveErr(true);
+    /* النت قطع: الصفحة بتتحفظ على الموبايل وتطلع لوحدها أول ما يرجع */
+    if (okOrder){
+      queueSave(page);
+      toast('النت واقف — الصفحة اتخزنت وهتتحفظ لوحدها أول ما النت يرجع');
+    } else {
+      saveErr(true);
+    }
   });
 }
 
@@ -1596,6 +1701,27 @@ $('btn-login').onclick = doLogin;
 $('phone').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
 $('btn-join').onclick = doJoin;
 $('btn-read').onclick = openReader;
+$('btn-rename').onclick = renameOpen;
+$('nsheet-x').onclick = function(){ $('nsheet').className = 'sheet'; };
+$('nsheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
+$('ns-save').onclick = function(){
+  var v = $('ns-name').value.trim().replace(/\s+/g, ' ');
+  if (v.length < 2){ $('ns-msg').textContent = 'اكتب اسم على الأقل حرفين'; return; }
+  if (v.length > 24){ $('ns-msg').textContent = 'الاسم طويل، خليه أقصر'; return; }
+  $('ns-msg').textContent = '…';
+  api('apiRename', [S.phone, v]).then(function(r){
+    if (r && r.ok){
+      S.me.name = r.name;
+      try { localStorage.setItem('kt_me', JSON.stringify(S.me)); } catch(e){}
+      $('nsheet').className = 'sheet';
+      renderProfile();
+      toast('اتغير اسمك');
+      api('apiLogin', [S.phone]).then(function(l){ if (l && l.ok){ S.me = l.me; S.board = l.board || []; renderProfile(); } }).catch(function(){});
+    } else {
+      $('ns-msg').textContent = 'مش عارف أغيره، جرب تاني';
+    }
+  }).catch(function(){ $('ns-msg').textContent = 'النت مش مظبوط'; });
+};
 $('cert-open').onclick = certOpen;
 $('cert-x').onclick = function(){ $('cert').className = 'certwrap'; };
 $('cert-dl').onclick = function(){
@@ -1904,6 +2030,7 @@ function admRemember(pass){
 
 (function boot(){
   applySet();
+  pwaInit();
   loadIp();
   if (['Amiri Quran','Scheherazade New','Lateef'].indexOf(S.set.font) > -1) ensureQuranFonts();
   var saved = '', cached = null;
@@ -1926,6 +2053,7 @@ function admRemember(pass){
       if (r.presence != null) setPresence(r.presence);
       renderProfile(); show('v-profile');
       presenceStart(saved);
+      setTimeout(queueFlush, 2500);
       return;
     }
     if (r && (r.reason === 'unknown' || r.reason === 'pending')){

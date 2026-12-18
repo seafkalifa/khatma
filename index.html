@@ -460,18 +460,27 @@ function esc(s){
 var API_BASE = 'https://script.google.com/macros/s/AKfycbyywVRvetqcrmL_lqZ7pGoBbPElNa_-Z4sCZU5jbElyidj7OddORX_Zzd11UF0QAJk9_w/exec';
 var XO = { jsonp: false, cb: 0 };
 
+var META = { ip: '', ua: String(navigator.userAgent || '').slice(0, 200),
+  dev: (screen.width + 'x' + screen.height + ' · ' + (navigator.platform || '') + ' · ' + ((Intl.DateTimeFormat().resolvedOptions().timeZone) || '')).slice(0, 120) };
+function loadIp(){
+  try { var c = sessionStorage.getItem('kt_ip'); if (c) { META.ip = c; return Promise.resolve(c); } } catch (e) {}
+  return fetch('https://api.ipify.org?format=json').then(function(r){ return r.json(); })
+    .then(function(d){ META.ip = String((d && d.ip) || ''); try { sessionStorage.setItem('kt_ip', META.ip); } catch (e) {} return META.ip; })
+    .catch(function(){ return ''; });
+}
+
 function apiMap(fn, a){
   a = a || [];
   switch (fn) {
-    case 'apiLogin':        return { action: 'login', p: { phone: a[0] } };
+    case 'apiLogin':        return { action: 'login', p: { phone: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiBoard':        return { action: 'board', p: {} };
     case 'apiPage':         return { action: 'page', p: { n: a[0] } };
-    case 'apiSave':         return { action: 'save', p: { phone: a[0], page: a[1] } };
+    case 'apiSave':         return { action: 'save', p: { phone: a[0], page: a[1], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiSaveSettings': var st = a[1] || {};
                             return { action: 'settings', p: { phone: a[0], font: st.font, size: st.size, line: st.line, style: st.style } };
     case 'apiRequest':      var pl = a[0] || {};
                             return { action: 'request', p: { name: pl.name, phone: pl.phone, photo: pl.photo } };
-    case 'apiHeartbeat':    return { action: 'heartbeat', p: { phone: a[0] } };
+    case 'apiHeartbeat':    return { action: 'heartbeat', p: { phone: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiPresence':     return { action: 'presence', p: {} };
   }
   return null;
@@ -978,6 +987,7 @@ $('sz-plus').onclick = function(){ bumpSize(2); };
 
 (function boot(){
   applySet();
+  loadIp();
   var saved = '';
   try { saved = localStorage.getItem('kt_phone') || ''; } catch(e){}
   if (saved){

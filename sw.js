@@ -1,4 +1,4 @@
-var CACHE = 'khatma-v2';
+var CACHE = 'khatma-v3';
 var CORE = ['./', './index.html', './manifest.json', './kt-192.png', './kt-512.png', './kt-mask512.png'];
 var IMG_HOSTS = ['cdn.jsdelivr.net', 'raw.githubusercontent.com'];
 
@@ -32,10 +32,13 @@ self.addEventListener('fetch', function (e) {
 
   var isPage = (req.mode === 'navigate') || (url.origin === self.location.origin && /(\/|index\.html)$/.test(url.pathname));
   if (isPage) {
+    /* always ask the network for the page itself, never a stale HTTP copy */
     e.respondWith(
-      fetch(req).then(function (r) {
-        var cp = r.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', cp); });
+      fetch(req, { cache: 'no-store' }).then(function (r) {
+        if (r && r.status === 200) {
+          var cp = r.clone();
+          caches.open(CACHE).then(function (c) { c.put('./index.html', cp); });
+        }
         return r;
       }).catch(function () {
         return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });

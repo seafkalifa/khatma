@@ -638,6 +638,8 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
 
     <div id="ad-req"></div>
 
+    <div id="ad-review"></div>
+
     <div class="card">
       <div class="adm-h">اللاعبين</div>
       <div id="ad-list" class="loading">…</div>
@@ -977,7 +979,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
-    <div class="verline" id="app-ver">الإصدار 44</div>
+    <div class="verline" id="app-ver">الإصدار 46</div>
   </div>
 </div>
 
@@ -1081,7 +1083,7 @@ function esc(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
-var API_BASE = 'https://script.google.com/macros/s/AKfycbzhh0oVVwU8H2UQ79IlN1Cc5QR5186IhP07RQcNjAF6mskE6E2E4Ltw8svdPqTDw5jC3Q/exec';
+var API_BASE = 'https://script.google.com/macros/s/AKfycbxTXaUiSRHL0xzMXm-ewGuR5u2mpkcScN0rFprHkZruSbnGfXVtvxKa5snYAVK1t6gqYg/exec';
 var XO = { jsonp: false, cb: 0 };
 
 var META = { ip: '', ua: String(navigator.userAgent || '').slice(0, 200),
@@ -2883,6 +2885,11 @@ function doSave(){
       S.done[page] = 1;
       try { updateSaveBtn(); } catch (e) {}
       toast('الصفحة دي محفوظة قبل كده');
+    } else if (r && r.reason === 'review'){
+      try { renderProfile(); } catch (e) {}
+      btn.disabled = false;
+      try { updateSaveBtn(); } catch (e) {}
+      toast('وصلت ' + toAr(r.cap || 20) + ' صفحة النهاردة · الصفحة دي راحت للمراجعة وهتتحسب بعد موافقة الأدمن');
     } else if (r && r.reason === 'too_fast'){
       btn.disabled = false;
       try { updateSaveBtn(); } catch (e) {}
@@ -3113,7 +3120,7 @@ $('sz-plus').onclick = function(){ bumpSize(2); };
   })(list[i]);
 })();
 
-var ADM = { pass:'', list:[], reqs:[], edit:'', delT:0, total:604 };
+var ADM = { pass:'', list:[], reqs:[], reviews:[], edit:'', delT:0, total:604 };
 var ADM_DAYS = 30;
 function admForget(){ try { localStorage.removeItem('kt_adm'); } catch(e){} }
 function admRemember(pass){
@@ -3172,6 +3179,20 @@ function admRemember(pass){
       h += '</div>';
     }
     $('ad-req').innerHTML = h;
+
+    ADM.reviews = r.reviews || [];
+    var hv = '';
+    if (ADM.reviews.length){
+      hv = '<div class="card"><div class="adm-h">طلبات مراجعة (' + toAr(ADM.reviews.length) + ')</div>';
+      for (i = 0; i < ADM.reviews.length; i++){
+        it = ADM.reviews[i];
+        hv += '<div class="row adm-row"><div class="info"><div class="nm">' + esc(it.name) + ' · صفحة ' + toAr(it.page) + '</div>' +
+              '<div class="sub">' + esc(it.phone) + ' · ' + esc(String(it.ts || '')) + '</div></div>' +
+              '<div class="acts"><button class="linkbtn" data-rv="' + it.row + '">وافق</button></div></div>';
+      }
+      hv += '</div>';
+    }
+    $('ad-review').innerHTML = hv;
 
     h = '';
     for (i = 0; i < ADM.list.length; i++){
@@ -3289,6 +3310,18 @@ function admRemember(pass){
     } else if (rj){
       admApi({ op: 'reject', row: rj }).then(function(r){ if (r && r.ok){ admRender(r); toast('اترفض'); } else toast('مش عارف'); });
     }
+  };
+
+  $('ad-review').onclick = function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var rv = b.getAttribute('data-rv');
+    if (!rv) return;
+    b.disabled = true;
+    admApi({ op: 'reviewok', row: rv }).then(function(r){
+      if (r && r.ok){ admRender(r); toast('اتوافق على الصفحة واتحسبت'); }
+      else { b.disabled = false; toast('مش عارف، جرب تاني'); }
+    }).catch(function(){ b.disabled = false; });
   };
 
   $('esheet-x').onclick = function(){ $('esheet').className = 'sheet'; };

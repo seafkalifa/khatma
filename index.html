@@ -147,6 +147,28 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .streak{display:inline-block;font-size:12px;font-weight:700;color:var(--gold);background:rgba(224,187,79,.1);border:1px solid rgba(224,187,79,.25);border-radius:999px;padding:2px 9px;margin-top:6px}
 .todayline{display:block;width:100%;margin:10px auto 0;font-family:inherit;font-size:13px;font-weight:800;border-radius:12px;padding:9px 12px;cursor:pointer;
   background:rgba(18,130,99,.14);border:1px solid rgba(18,130,99,.5);color:#9fe6c9}
+.jz-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.jz-head b{font-size:15px;font-weight:900;color:var(--accent2)}
+.jz-head span{font-size:12px;color:var(--muted);font-weight:700}
+.jzgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.jz{position:relative;aspect-ratio:1/1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--soft);border:1px solid var(--line);color:#5f6f69}
+.jz b{font-size:14px;font-weight:900;line-height:1}
+.jz span{font-size:8.5px;margin-top:2px;opacity:.75}
+.jz.on{background:linear-gradient(160deg,rgba(224,187,79,.22),rgba(18,130,99,.22));border-color:rgba(224,187,79,.55);color:var(--gold);
+  box-shadow:0 0 0 1px rgba(224,187,79,.15) inset,0 4px 14px rgba(224,187,79,.12)}
+.jz.on b{font-size:15px}
+.jz.now{background:linear-gradient(160deg,rgba(18,130,99,.35),rgba(224,187,79,.18));border-color:var(--accent);color:#c9f5e3}
+.certcard{margin-top:12px;border-radius:14px;padding:12px;border:1px dashed rgba(224,187,79,.45);background:rgba(224,187,79,.06);text-align:center}
+.certcard p{margin:0 0 10px;font-size:12.5px;color:#d9cfa8;line-height:1.6}
+.certwrap{position:fixed;inset:0;z-index:60;background:rgba(4,8,7,.94);display:none;flex-direction:column;padding:12px;overflow-y:auto}
+.certwrap.on{display:flex}
+.certbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 10px}
+.certbar b{color:var(--gold);font-size:15px;font-weight:900}
+.certwrap img{width:100%;max-width:520px;margin:0 auto;display:block;border-radius:14px;box-shadow:0 16px 50px rgba(0,0,0,.6)}
+.certbtns{display:flex;gap:8px;max-width:520px;margin:14px auto 0;width:100%}
+.certbtns .btn{margin-top:0;flex:1}
+.certnote{max-width:520px;margin:10px auto 20px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
 .todayline.done{background:rgba(224,187,79,.08);border-color:rgba(224,187,79,.28);color:var(--gold);cursor:default}
 .mpage{aspect-ratio:1260 / 2038}
 html{background:#0b0f0e}
@@ -493,6 +515,15 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <button id="btn-pages" class="btn ghost" style="margin-top:10px">كل الصفحات والسور</button>
     </div>
 
+    <div class="card">
+      <div class="jz-head"><b>أجزاء خلصتها</b><span id="jz-count">0 من 30</span></div>
+      <div class="jzgrid" id="me-juzgrid"></div>
+      <div class="certcard" id="cert-card">
+        <p id="cert-line">لما تختم المصحف كله، شهادة باسمك جاهزة تتشاركها.</p>
+        <button class="btn ghost" id="cert-open" style="margin-top:0">شوف شكل الشهادة</button>
+      </div>
+    </div>
+
     <h2 class="sec">الترتيب</h2>
     <div id="board2"></div>
     <div class="foot" id="season-foot"></div>
@@ -585,6 +616,16 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
 
     <button class="btn primary" id="sheet-done">تم</button>
   </div>
+</div>
+
+<div class="certwrap" id="cert">
+  <div class="certbar"><b>شهادة الختمة</b><button class="iconbtn" id="cert-x">✕</button></div>
+  <img id="cert-img" alt="شهادة الختمة">
+  <div class="certbtns">
+    <button class="btn primary" id="cert-dl">نزّل الصورة</button>
+    <button class="btn ghost" id="cert-share">شارك</button>
+  </div>
+  <div class="certnote" id="cert-note"></div>
 </div>
 
 <div class="mzoom" id="mzoom"><button class="x" id="mzoom-x">✕</button><img id="mzoom-img" alt=""></div>
@@ -880,6 +921,137 @@ function doLogin(){
 }
 
  
+/* ---------------- الشارات والشهادة ---------------- */
+var JUZ_START = [1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+function juzEnd(n){ return (n < 30) ? (JUZ_START[n] - 1) : 604; }
+function juzDone(pages, n){ return (Number(pages) || 0) >= juzEnd(n); }
+
+function renderJuz(pages){
+  pages = Number(pages) || 0;
+  var host = $('me-juzgrid');
+  if (!host) return;
+  var h = '', done = 0, i, n;
+  for (i = 0; i < 30; i++){
+    n = i + 1;
+    var on = juzDone(pages, n);
+    if (on) done++;
+    var cur = (!on && (i === 0 || juzDone(pages, n - 1)) && pages > 0);
+    h += '<div class="jz' + (on ? ' on' : (cur ? ' now' : '')) + '"><b>' + toAr(n) + '</b><span>جزء</span></div>';
+  }
+  host.innerHTML = h;
+  if ($('jz-count')) $('jz-count').textContent = toAr(done) + ' من 30';
+  var complete = pages >= 604;
+  if ($('cert-line')) $('cert-line').textContent = complete
+    ? 'مبروك، ختمت المصحف. شهادتك جاهزة باسمك.'
+    : 'لما تختم المصحف كله، شهادة باسمك جاهزة تتشاركها.';
+  if ($('cert-open')) $('cert-open').textContent = complete ? 'افتح شهادتك 🎖' : 'شوف شكل الشهادة';
+}
+
+function drawCert(preview){
+  var me = S.me || {};
+  var W = 1080, H = 1350;
+  var c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  var g = c.getContext('2d');
+  var cream = '#f6ecd4', ink = '#12352a', gold = '#a9822c', gold2 = '#d9b45a';
+
+  g.fillStyle = cream; g.fillRect(0, 0, W, H);
+  g.strokeStyle = gold; g.lineWidth = 10; g.strokeRect(34, 34, W - 68, H - 68);
+  g.strokeStyle = gold2; g.lineWidth = 2; g.strokeRect(56, 56, W - 112, H - 112);
+
+  /* crest */
+  g.save();
+  g.translate(W / 2, 190);
+  g.strokeStyle = gold; g.lineWidth = 4;
+  g.beginPath();
+  for (var k = 0; k < 16; k++){
+    var r = (k % 2 === 0) ? 62 : 26;
+    var a = (Math.PI / 8) * k - Math.PI / 2;
+    var x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.closePath(); g.stroke();
+  g.strokeStyle = '#1f7a5f'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-22, 8); g.lineTo(-22, -12); g.quadraticCurveTo(-6, -20, 0, -14); g.quadraticCurveTo(6, -20, 22, -12); g.lineTo(22, 8); g.quadraticCurveTo(0, 16, -22, 8); g.stroke();
+  g.restore();
+
+  g.textAlign = 'center';
+  g.direction = 'rtl';
+  g.fillStyle = gold;
+  g.font = '600 34px "Noto Naskh Arabic","Amiri",serif';
+  g.fillText('تحدي الختمة', W / 2, 300);
+
+  g.fillStyle = ink;
+  g.font = '700 76px "Noto Naskh Arabic","Amiri",serif';
+  g.fillText('شهادة ختم القرآن الكريم', W / 2, 410);
+
+  g.fillStyle = '#6b6a5c';
+  g.font = '400 30px "Noto Naskh Arabic","Amiri",serif';
+  g.fillText('تُمنح هذه الشهادة إلى', W / 2, 490);
+
+  var nm = String(me.name || '—');
+  g.fillStyle = ink;
+  g.font = '700 ' + (nm.length > 18 ? 58 : 76) + 'px "Noto Naskh Arabic","Amiri",serif';
+  g.fillText(nm, W / 2, 600);
+
+  g.strokeStyle = gold2; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(W / 2 - 250, 640); g.lineTo(W / 2 + 250, 640); g.stroke();
+
+  g.fillStyle = ink;
+  g.font = '400 36px "Noto Naskh Arabic","Amiri",serif';
+  g.fillText('لإتمامه قراءة المصحف الكريم كاملًا', W / 2, 720);
+  g.font = '700 46px "Noto Naskh Arabic","Amiri",serif';
+  g.fillStyle = '#1f7a5f';
+  g.fillText('٦٠٤ صفحة · ٣٠ جزءًا', W / 2, 790);
+
+  g.fillStyle = ink;
+  g.font = '400 32px "Noto Naskh Arabic","Amiri",serif';
+  var pts = Number(me.points) || 0;
+  var rk = me.rank ? (' · الترتيب ' + toAr(me.rank)) : '';
+  g.fillText('بمجموع ' + toAr(pts) + ' نقطة' + rk, W / 2, 860);
+
+  var d = new Date();
+  var dateTxt = toAr(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + toAr(d.getFullYear());
+  g.fillStyle = '#6b6a5c';
+  g.font = '400 28px "Noto Naskh Arabic","Amiri",serif';
+  g.fillText(dateTxt, W / 2, 1000);
+  g.fillText('seafkalifa.github.io/khatma', W / 2, 1050);
+
+  g.fillStyle = gold;
+  g.font = '600 26px "Noto Naskh Arabic","Amiri",serif';
+  g.fillText('تحدي الختمة · سنة ' + toAr((S.season && S.season.start_txt) ? S.season.start_txt : '1448'), W / 2, 1130);
+
+  if (preview){
+    g.save();
+    g.translate(W / 2, H / 2);
+    g.rotate(-Math.PI / 7);
+    g.globalAlpha = 0.16;
+    g.fillStyle = '#b23b2e';
+    g.font = '700 130px "Noto Naskh Arabic","Amiri",serif';
+    g.fillText('معاينة', 0, 0);
+    g.restore();
+  }
+  return c;
+}
+
+function certOpen(){
+  var complete = (Number((S.me || {}).pages) || 0) >= 604;
+  var c = drawCert(!complete);
+  try { $('cert-img').src = c.toDataURL('image/png'); } catch(e){}
+  $('cert-note').textContent = complete ? 'الشهادة باسمك جاهزة. نزّلها أو ابعتها على واتساب.' : 'دي معاينة بس. الشهادة الحقيقية بتتفتح لما تختم المصحف كله.';
+  $('cert').className = 'certwrap on';
+}
+
+function certFile(){
+  var c = drawCert(false);
+  return new Promise(function(res){
+    if (c.toBlob) c.toBlob(function(b){ res(b ? new File([b], 'khatma-certificate.png', { type: 'image/png' }) : null); }, 'image/png');
+    else res(null);
+  });
+}
+
 function renderProfile(){
   var m = S.me;
   $('me-photo').outerHTML = avatarHtml(m.photo, m.name, 'xl').replace('class="av xl"','class="av xl" id="me-photo"');
@@ -898,6 +1070,7 @@ function renderProfile(){
       if (bt) bt.onclick = function(){ openReaderPage(m.pages + 1); };
     }
   }
+  renderJuz(m.pages);
   countUp($('me-points'), m.points, 520);
   $('me-pages').textContent = toAr(m.pages);
   $('me-juz').textContent = toAr(m.juz);
@@ -1423,6 +1596,26 @@ $('btn-login').onclick = doLogin;
 $('phone').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
 $('btn-join').onclick = doJoin;
 $('btn-read').onclick = openReader;
+$('cert-open').onclick = certOpen;
+$('cert-x').onclick = function(){ $('cert').className = 'certwrap'; };
+$('cert-dl').onclick = function(){
+  try {
+    var a = document.createElement('a');
+    a.href = $('cert-img').src;
+    a.download = 'khatma-certificate.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    $('cert-note').textContent = 'اتنزلت في صور الموبايل.';
+  } catch(e){ $('cert-note').textContent = 'مش عارف أنزّلها، اضغط مطول على الصورة واحفظها.'; }
+};
+$('cert-share').onclick = function(){
+  certFile().then(function(f){
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: 'شهادة الختمة', text: 'ختمت المصحف كله في تحدي الختمة 🎉' }).catch(function(){});
+    } else {
+      $('cert-note').textContent = 'الموبايل ده مش بيدعم المشاركة المباشرة، نزّل الصورة وابعتها من الصور.';
+    }
+  });
+};
 $('btn-pages').onclick = openPages;
 $('pages-back').onclick = function(){ renderProfile(); show('v-profile'); };
 (function(){

@@ -7,9 +7,10 @@
 <title>تحدي الختمة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&amp;family=Noto+Naskh+Arabic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&amp;family=Amiri:wght@700&amp;family=Noto+Naskh+Arabic:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
 :root{
+  --display:'Amiri','Cairo',serif;
   --bg:#0b0f0e;--card:#151b19;--ink:#e9f0ec;--muted:#95a59f;
   --accent:#128263;--accent2:#57d3a8;--soft:#1b2421;--line:#26312d;
   --gold:#e0bb4f;
@@ -30,8 +31,8 @@ body{
  
 .hero{padding:44px 4px 22px;text-align:center}
 .brand{
-  font-size:34px;font-weight:900;letter-spacing:-.5px;
-  color:var(--accent2);
+  font-size:34px;font-weight:700;letter-spacing:-.5px;
+  color:var(--accent2);font-family:var(--display);
 }
 .brand span{color:var(--gold)}
 .sub{margin:10px auto 0;max-width:330px;color:var(--muted);font-size:15px}
@@ -82,6 +83,17 @@ input::placeholder{color:#6d7d77}
 .presence{font-size:13px;font-weight:700;color:var(--accent2);text-align:center;margin:0 0 14px;opacity:.92}
 .presence.board{margin:2px 0 14px}
 .presence:empty{display:none}
+h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-family:var(--display);font-weight:700}
+.card{position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'><g fill='none' stroke='%23e0bb4f' stroke-width='1.1'><path d='M36 6 L46 26 L66 36 L46 46 L36 66 L26 46 L6 36 L26 26 Z'/><circle cx='36' cy='36' r='7'/><path d='M6 6 L18 18 M66 6 L54 18 M6 66 L18 54 M66 66 L54 54'/></g></svg>");
+  background-size:72px 72px;background-repeat:repeat}
+.card>*{position:relative;z-index:1}
+.av.init{font-family:var(--display);font-weight:700;font-size:1.15em;letter-spacing:.02em}
+.floatpts{position:absolute;top:2px;left:50%;transform:translateX(-50%);color:var(--accent2);font-weight:900;font-size:16px;pointer-events:none;animation:floatUp .95s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,8px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-28px)}}
+#toast.float{animation:floatUp .95s ease-out forwards}
+.crest{display:block;margin:0 auto 6px;width:56px;height:56px}
 .card.gold{border:1px solid rgba(224,187,79,.38);box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(224,187,79,.07)}
 .av.xl{box-shadow:0 0 0 1px rgba(224,187,79,.6),0 6px 18px rgba(0,0,0,.4)}
 @keyframes ktRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
@@ -291,6 +303,15 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
   
   <section id="v-login" class="view on">
     <div class="hero">
+      <svg class="crest" viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke="#e0bb4f" stroke-width="1.6" stroke-linejoin="round">
+          <path d="M32 3 L41 20 L59 29 L41 38 L32 56 L23 38 L5 29 L23 20 Z"/>
+          <path d="M32 12 L38 23 L49 29 L38 35 L32 46 L26 35 L15 29 L26 23 Z" opacity=".55"/>
+        </g>
+        <g fill="none" stroke="#57d3a8" stroke-width="1.5" stroke-linecap="round">
+          <path d="M24 28 h7 M24 32 h7 M33 28 h7 M33 32 h7"/>
+        </g>
+      </svg>
       <div class="brand">تحدي <span>الختمة</span></div>
       <p class="sub">اقرأ صفحة صفحة، واضغط حفظ مع كل صفحة تخلصها، واجمع نقاطك.</p>
       <div class="credit">تم البناء بواسطة سيف صلاح</div>
@@ -607,10 +628,34 @@ function saveErr(on){
   if (!e) return;
   e.className = on ? 'saveerr' : 'saveerr hidden';
 }
-function toast(t){
-  var el = $('toast'); el.textContent = t; el.className = 'on';
+function toast(t, float){
+  var el = $('toast'); el.textContent = t; el.className = 'on' + (float ? ' float' : '');
   clearTimeout(window.__tt);
-  window.__tt = setTimeout(function(){ el.className = ''; }, 1700);
+  window.__tt = setTimeout(function(){ el.className = ''; }, float ? 950 : 1700);
+}
+function floatPoints(txt){
+  var host = document.querySelector('#v-profile .stats');
+  if (!host) return;
+  var el = document.createElement('div');
+  el.className = 'floatpts';
+  el.textContent = txt;
+  host.appendChild(el);
+  setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
+}
+function countUp(el, to, ms){
+  if (!el) return;
+  var from = Number(el.getAttribute('data-v'));
+  if (isNaN(from)) from = 0;
+  el.setAttribute('data-v', to);
+  if (from === to || Math.abs(to - from) < 1) { el.textContent = toAr(to); return; }
+  var t0 = performance.now();
+  function step(t){
+    var k = Math.min(1, (t - t0) / (ms || 520));
+    var v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    el.textContent = toAr(v);
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
 function show(id){
   ['v-login','v-board','v-profile','v-pages'].forEach(function(v){
@@ -671,7 +716,10 @@ function avatarHtml(photo, name, cls){
   var c = 'av' + (cls ? ' ' + cls : '');
   if (photo) return '<div class="' + c + '"><img src="' + esc(photo) + '" alt=""></div>';
   var ch = (name || '؟').trim().charAt(0);
-  return '<div class="' + c + '">' + esc(ch) + '</div>';
+  var TINT = [['#123f33','#8fe3c4'],['#3a2f14','#e6cf8a'],['#1b2a3f','#9dc3ea'],['#3a1b2a','#e8a7c3'],['#24301b','#c3e89d']];
+  var sum = 0; for (var q = 0; q < (name || '').length; q++) sum += name.charCodeAt(q);
+  var t = TINT[sum % TINT.length];
+  return '<div class="' + c + ' init" style="background:' + t[0] + ';color:' + t[1] + ';box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)">' + esc(ch) + '</div>';
 }
 
  
@@ -716,7 +764,7 @@ function renderProfile(){
   $('me-name').textContent = m.name;
   $('me-sub').textContent = m.pages >= 604 ? 'ختمت المصحف 🎉' : 'واصل جزء ' + toAr(m.juz) + ' من 30';
   if ($('me-streak')) $('me-streak').innerHTML = (m.streak > 0) ? ('<span class="streak">متواصل ' + toAr(m.streak) + ' يوم</span>') : '';
-  $('me-points').textContent = toAr(m.points);
+  countUp($('me-points'), m.points, 520);
   $('me-pages').textContent = toAr(m.pages);
   $('me-juz').textContent = toAr(m.juz);
   $('me-rank').textContent = m.rank ? toAr(m.rank) : '-';
@@ -995,7 +1043,8 @@ function doSave(){
     S.me.points = prev.points + 10;
     S.me.juz = next <= 21 ? 1 : Math.min(30, 2 + Math.floor((next - 22) / 20));
     renderProfile();
-    toast('+10 نقاط · صفحة ' + toAr(next));
+    toast('+10 نقاط · صفحة ' + toAr(next), true);
+    floatPoints('+10 نقاط');
   }
   btn.disabled = true; btn.textContent = '…جارٍ الحفظ';
   api('apiSave', [S.phone, page]).then(function(r){

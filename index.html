@@ -841,6 +841,9 @@ function doSave(){
       } else {
         loadPage(r.pages + 1);
       }
+    } else if (r.reason === 'too_fast'){
+      btn.textContent = 'حفظ ✓'; btn.disabled = false;
+      toast('خد وقتك، الصفحة مش محفوظة — استنى ' + toAr(r.wait || 30) + ' ثانية');
     } else if (r.reason === 'order'){
       btn.textContent = 'حفظ ✓';
       toast('لازم تحفظ بالترتيب — صفحتك الجاية ' + toAr((r.pages || 0) + 1));

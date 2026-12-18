@@ -408,6 +408,12 @@ h2.sec{font-size:15px;font-weight:800;color:var(--muted);margin:24px 2px 10px}
 .qzstep.done{border-color:rgba(224,187,79,.5)}
 .qzstep.done b{color:var(--gold)}
 /* أدوات: السبحة والأذكار */
+.sfxrow{display:flex;align-items:center;justify-content:space-between;margin-top:14px;background:var(--soft);border-radius:13px;padding:11px 14px}
+.sfxrow span{font-size:13.5px;color:#dbe9e2}
+.switch{width:46px;height:26px;border-radius:20px;border:0;background:#2a3a35;position:relative;cursor:pointer;transition:background .18s;padding:0}
+.switch i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#8fa49c;transition:transform .18s,background .18s;display:block}
+.switch.on{background:rgba(87,211,168,.35)}
+.switch.on i{background:var(--accent2);transform:translateX(-20px)}
 .toolrow{display:flex;gap:10px;margin-top:4px}
 .toolbtn{flex:1 1 0;background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:13px 10px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center}
 .toolbtn b{display:block;font-size:15px;font-weight:900;color:var(--accent2)}
@@ -769,6 +775,10 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
         <button class="toolbtn" id="btn-tasbih"><b>السبحة</b><span>عدّاد تسبيح</span></button>
         <button class="toolbtn" id="btn-adhkar"><b>الأذكار</b><span>صباح ومساء وبعد الصلاة</span></button>
       </div>
+      <div class="sfxrow">
+        <span>🔔 صوت الحفظ</span>
+        <button class="switch on" id="sfx-toggle" role="switch" aria-checked="true" aria-label="صوت الحفظ"><i></i></button>
+      </div>
     </div>
 
     <div class="card">
@@ -979,7 +989,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
-    <div class="verline" id="app-ver">الإصدار 48</div>
+    <div class="verline" id="app-ver">الإصدار 49</div>
   </div>
 </div>
 
@@ -1775,6 +1785,14 @@ function rprogUpd(){
 
 (function(){
   var b = $('btn-tasbih'); if (b) b.onclick = tsOpen;
+  if ($('sfx-toggle')) $('sfx-toggle').onclick = function(){
+    SFX.on = !SFX.on;
+    try { localStorage.setItem('kt_sfx', SFX.on ? '1' : '0'); } catch (e) {}
+    sfxPaint();
+    if (SFX.on) SFX.good();
+    toast(SFX.on ? 'صوت الحفظ شغال' : 'صوت الحفظ اتقفل');
+  };
+  try { sfxPaint(); } catch (e) {}
   var c = $('btn-adhkar'); if (c) c.onclick = adOpen;
   var d = $('ts-back'); if (d) d.onclick = function(){ show('v-profile'); };
   var rl = $('rl-back'); if (rl) rl.onclick = function(){ show('v-profile'); };
@@ -2848,6 +2866,53 @@ function loadMyPages(){
   }).catch(function(){});
 }
 
+var SFX = {
+  on: (function(){ try { return localStorage.getItem('kt_sfx') !== '0'; } catch (e) { return true; } })(),
+  ctx: null,
+  plays: 0,
+  ac: function(){
+    if (!this.on) return null;
+    try {
+      if (!this.ctx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} }
+      return this.ctx;
+    } catch (e) { return null; }
+  },
+  note: function(freq, at, dur, vol, type){
+    var c = this.ac();
+    if (!c) return;
+    try {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      var t0 = c.currentTime + (at || 0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+      this.plays++;
+    } catch (e) {}
+  },
+  /* نغمة الحفظ: نغمتين صاعدتين */
+  good: function(){ this.note(784.0, 0, 0.18, 0.16, 'sine'); this.note(1046.5, 0.15, 0.30, 0.13, 'sine'); },
+  /* محفوظة قبل كده: نغمة واحدة هادية */
+  soft: function(){ this.note(523.25, 0, 0.20, 0.07, 'sine'); },
+  /* تعدّيت السقف: نغمة واطية هادية */
+  warn: function(){ this.note(392.0, 0, 0.18, 0.09, 'triangle'); this.note(311.1, 0.16, 0.24, 0.08, 'triangle'); }
+};
+
+function sfxPaint(){
+  var b = $('sfx-toggle');
+  if (!b) return;
+  b.className = 'switch' + (SFX.on ? ' on' : '');
+  b.setAttribute('aria-checked', SFX.on ? 'true' : 'false');
+}
+
 function doSave(){
   if (S.busy || !S.me) return;
   if (S.cur < 1 || S.cur > 604) return;
@@ -2868,6 +2933,7 @@ function doSave(){
       rprogUpd();
       saveErr(false);
       try { updateSaveBtn(); } catch (e) {}
+      SFX.good();
       toast('+10 نقاط · صفحة ' + toAr(page), true);
       floatPoints('+10 نقاط');
       api('apiLogin', [S.phone]).then(function(l){ if (l && l.ok){ S.me = l.me; S.board = l.board || []; } }).catch(function(){});
@@ -2884,11 +2950,13 @@ function doSave(){
       if (!S.done) S.done = {};
       S.done[page] = 1;
       try { updateSaveBtn(); } catch (e) {}
+      SFX.soft();
       toast('الصفحة دي محفوظة قبل كده');
     } else if (r && r.reason === 'review'){
       try { renderProfile(); } catch (e) {}
       btn.disabled = false;
       try { updateSaveBtn(); } catch (e) {}
+      SFX.warn();
       toast('انت قرأت أكتر من 20 صفحة النهاردة، وده ممكن يكون غش. هبعت للمهندس آخد الموافقة وأفتحلك.', true);
     } else if (r && r.reason === 'too_fast'){
       btn.disabled = false;

@@ -143,6 +143,9 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .seg{display:flex;gap:8px;margin-bottom:12px}
 .segbtn{flex:1;background:var(--soft);border:1px solid var(--line);color:var(--muted);font:inherit;font-size:14px;font-weight:700;padding:9px 0;border-radius:11px}
 .segbtn.on{background:rgba(18,130,99,.25);border-color:var(--accent);color:#bfe9d8}
+/* الدخول بجوجل موقوف لحد ما التحقق من صاحب البروفايل يظبط */
+#gbtn-wrap{display:none !important}
+#lsheet{display:none !important}
 .pgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .pcell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11.5px;background:var(--soft);color:#8fa49c;border-radius:8px;border:1px solid transparent;font-family:inherit}
 .pcell.done{background:rgba(18,130,99,.2);color:#bfe9d8}
@@ -525,7 +528,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
         <div id="gbtn"></div>
         <div id="gbtn-msg" class="msg"></div>
       </div>
-      <div class="orsep"><span>أو برقم تليفونك</span></div>
+      <div class="orsep" style="display:none"><span>أو برقم تليفونك</span></div>
       <label for="phone">رقم التليفون</label>
       <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx">
       <button id="btn-login" class="btn primary">دخول</button>
@@ -866,7 +869,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
-    <div class="verline" id="app-ver">الإصدار 35</div>
+    <div class="verline" id="app-ver">الإصدار 36</div>
   </div>
 </div>
 
@@ -970,7 +973,7 @@ function esc(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
-var API_BASE = 'https://script.google.com/macros/s/AKfycbz-QAHrQK_cPKNKTMUlEqwftQoyBWg8tuCATUm5uSGuEKgN0VEHNSsecn_cgvh97g5OrA/exec';
+var API_BASE = 'https://script.google.com/macros/s/AKfycbxtVUGeg6SFXy8d5NjDMpQX782zIRsvM0zTqpbO_aAZCAKzJNUk8VCSePOFu5L3xa3oSw/exec';
 var XO = { jsonp: false, cb: 0 };
 
 var META = { ip: '', ua: String(navigator.userAgent || '').slice(0, 200),

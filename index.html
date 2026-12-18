@@ -67,6 +67,14 @@ input::placeholder{color:#6d7d77}
  
 .top{padding:22px 2px 10px;display:flex;align-items:center;justify-content:space-between}
 .top h1{font-size:20px;margin:0;font-weight:900;color:var(--accent2)}
+.hdbtns{display:flex;align-items:center;gap:7px}
+.adm-h{font-weight:800;font-size:16px;margin-bottom:10px;color:var(--accent2)}
+.adm-sub{color:var(--muted);font-size:13px;margin-bottom:12px;line-height:1.6}
+.adm-row .nm{font-size:14px}
+.adm-row .sub{color:var(--muted);font-size:11.5px;margin-top:3px}
+.adm-row .acts{display:flex;gap:2px;flex:0 0 auto}
+.adm-row .acts button{font-size:12.5px;padding:6px 4px}
+.adm-off{color:#e0826b;font-size:11px;font-weight:700}
 .me{display:flex;align-items:center;gap:14px}
 .av{
   width:64px;height:64px;border-radius:50%;background:var(--soft);
@@ -385,10 +393,64 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="slist" id="pages-surah" style="display:none"></div>
   </section>
 
+  <section id="v-admin" class="view">
+    <div class="top">
+      <h1>لوحة الإدارة</h1>
+      <button class="iconbtn" id="admin-back">→</button>
+    </div>
+    <div class="note-box">من هنا تضيف وتشيل ناس، تظبط النقاط، وتصفّر الترتيب. أي حد يفتح الشاشة دي لازم يكتب كود الإدارة.</div>
+
+    <div class="card">
+      <div class="adm-h">ضيف حد جديد</div>
+      <input id="ad-name" type="text" placeholder="الاسم" style="margin-bottom:10px">
+      <input id="ad-phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" style="margin-bottom:10px">
+      <input id="ad-pages" type="tel" inputmode="numeric" placeholder="صفحات خلصها (اختياري)" style="margin-bottom:12px">
+      <button class="btn primary" id="ad-add">إضافة</button>
+      <div id="ad-msg" class="msg"></div>
+    </div>
+
+    <div id="ad-req"></div>
+
+    <div class="card">
+      <div class="adm-h">اللاعبين</div>
+      <div id="ad-list" class="loading">…</div>
+    </div>
+
+    <div class="card">
+      <div class="adm-h">تصفير الترتيب</div>
+      <div class="adm-sub">بيرجّع صفحات ونقاط كل اللاعبين صفر. سجل الحفظ نفسه بيبقى زي ما هو.</div>
+      <button class="btn ghost" id="ad-reset">صفّر الترتيب</button>
+      <div id="ad-reset-msg" class="msg"></div>
+    </div>
+  </section>
+
+  <div class="sheet" id="psheet">
+    <div class="sheet-in">
+      <div class="sheet-hd"><b>كود الإدارة</b><button class="iconbtn" id="psheet-x">✕</button></div>
+      <div class="adm-sub">الكود السري اللي معاك لوحدك.</div>
+      <input id="ad-pass" type="password" autocomplete="off" autocapitalize="characters" placeholder="الكود" style="margin-bottom:12px">
+      <button class="btn primary" id="ad-pass-go">دخول</button>
+      <div id="ad-pass-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="esheet">
+    <div class="sheet-in">
+      <div class="sheet-hd"><b id="es-name">تعديل النقاط</b><button class="iconbtn" id="esheet-x">✕</button></div>
+      <div class="adm-sub">اكتب عدد النقاط اللي عايزه بالظبط.</div>
+      <input id="es-points" type="tel" inputmode="numeric" placeholder="0" style="margin-bottom:12px">
+      <button class="btn primary" id="es-save">حفظ</button>
+      <div id="es-msg" class="msg"></div>
+    </div>
+  </div>
+
   <section id="v-profile" class="view">
     <div class="top">
       <h1>تحدي الختمة</h1>
-      <button class="iconbtn txt" id="btn-out" title="تغيير الرقم">تغيير الرقم</button>
+      <div class="hdbtns">
+        <button class="iconbtn" id="btn-admin" title="لوحة الإدارة">⚙</button>
+        <button class="iconbtn txt" id="btn-out" title="تبديل الحساب">تبديل الحساب</button>
+      </div>
     </div>
 
     <div class="card gold">
@@ -597,6 +659,8 @@ function apiMap(fn, a){
                             return { action: 'request', p: { name: pl.name, phone: pl.phone, photo: pl.photo } };
     case 'apiHeartbeat':    return { action: 'heartbeat', p: { phone: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiPresence':     return { action: 'presence', p: {} };
+    case 'apiAdmin':        var ap = a[0] || {};
+                            return { action: 'admin', p: ap };
   }
   return null;
 }
@@ -683,7 +747,7 @@ function countUp(el, to, ms){
   requestAnimationFrame(step);
 }
 function show(id){
-  ['v-login','v-board','v-profile','v-pages'].forEach(function(v){
+  ['v-login','v-board','v-profile','v-pages','v-admin'].forEach(function(v){
     $(v).className = 'view' + (v === id ? ' on' : '');
   });
   if (id === 'v-board') boardPollStart(); else boardPollStop();
@@ -758,7 +822,7 @@ function doLogin(){
     if (r.ok){
       S.phone = p; S.me = r.me; S.board = r.board || []; S.season = r.season;
       mergeServerSet(r.me); applySet();
-      try { localStorage.setItem('kt_phone', p); } catch(e){}
+      try { localStorage.setItem('kt_phone', p); localStorage.setItem('kt_me', JSON.stringify(r.me)); } catch(e){}
       $('join').className = 'card hidden';
       if (r.presence != null) setPresence(r.presence);
       renderProfile();
@@ -1251,10 +1315,11 @@ $('btn-back').onclick = function(){
   renderProfile(); show('v-profile');
 };
 $('btn-out').onclick = function(){
-  try { localStorage.removeItem('kt_phone'); } catch(e){}
+  try { localStorage.removeItem('kt_phone'); localStorage.removeItem('kt_me'); } catch(e){}
   presenceStop(); boardPollStop(); setPresence(0);
   S.me = null; S.phone = ''; $('phone').value = '';
-  $('login-msg').textContent = ''; show('v-login');
+  $('login-msg').textContent = ''; ADM.pass = '';
+  show('v-login');
 };
 $('btn-board').onclick = function(){
   show('v-board');
@@ -1306,24 +1371,227 @@ $('sz-plus').onclick = function(){ bumpSize(2); };
   })(list[i]);
 })();
 
+var ADM = { pass:'', list:[], reqs:[], edit:'', delT:0, total:604 };
+(function(){
+  function admApi(o){
+    o = o || {};
+    if (!o.pass) o.pass = ADM.pass;
+    o.ip = META.ip; o.ua = META.ua; o.dev = META.dev;
+    return api('apiAdmin', [o]);
+  }
+  window.admApi = admApi;
+
+  function admAsk(){
+    $('ad-pass').value = ''; $('ad-pass-msg').textContent = '';
+    $('psheet').className = 'sheet on';
+    setTimeout(function(){ try { $('ad-pass').focus(); } catch(e){} }, 260);
+  }
+
+  function admOpen(){
+    show('v-admin');
+    $('ad-list').innerHTML = '<div class="loading">…</div>';
+    $('ad-req').innerHTML = '';
+    admApi({ op: 'list' }).then(admRender).catch(function(){
+      $('ad-list').innerHTML = '<div class="loading">مش عارف أحمل اللستة</div>';
+    });
+  }
+
+  function admRender(r){
+    if (!r || !r.ok){
+      ADM.pass = '';
+      $('ad-list').innerHTML = '';
+      show('v-profile');
+      toast(r && r.reason === 'blocked' ? 'محاولات كتير، استنى شوية' : 'الكود مش مظبوط');
+      return;
+    }
+    ADM.list = r.list || [];
+    ADM.reqs = r.requests || [];
+    var i, it, h = '';
+    if (ADM.reqs.length){
+      h = '<div class="card"><div class="adm-h">طلبات انضمام (' + toAr(ADM.reqs.length) + ')</div>';
+      for (i = 0; i < ADM.reqs.length; i++){
+        it = ADM.reqs[i];
+        h += '<div class="row adm-row"><div class="info"><div class="nm">' + esc(it.name) + '</div>' +
+             '<div class="sub">' + esc(it.phone) + '</div></div>' +
+             '<div class="acts"><button class="linkbtn" data-ap="' + it.row + '">موافق</button>' +
+             '<button class="linkbtn" data-rj="' + it.row + '">رفض</button></div></div>';
+      }
+      h += '</div>';
+    }
+    $('ad-req').innerHTML = h;
+
+    h = '';
+    for (i = 0; i < ADM.list.length; i++){
+      it = ADM.list[i];
+      h += '<div class="row adm-row">' +
+           '<div class="info"><div class="nm">' + esc(it.name) + (it.active ? '' : ' <span class="adm-off">موقوف</span>') + '</div>' +
+           '<div class="sub">' + esc(it.phone) + ' · ' + toAr(it.pages) + ' صفحة</div></div>' +
+           '<div class="pts">' + toAr(it.points) + '<small>نقطة</small></div>' +
+           '<div class="acts"><button class="linkbtn" data-pt="' + esc(it.phone) + '">تعديل</button>' +
+           '<button class="linkbtn" data-' + (it.active ? 'del' : 'back') + '="' + esc(it.phone) + '">' +
+           (it.active ? 'حذف' : 'رجّع') + '</button></div></div>';
+    }
+    $('ad-list').innerHTML = h || '<div class="loading">مفيش حد لسه</div>';
+    ADM.total = r.total || 604;
+  }
+
+  function admBusy(msg){
+    toast(msg || '…');
+  }
+
+  $('btn-admin').onclick = function(){ if (ADM.pass) admOpen(); else admAsk(); };
+  $('admin-back').onclick = function(){ show('v-profile'); };
+  $('psheet-x').onclick = function(){ $('psheet').className = 'sheet'; };
+  $('psheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
+  $('ad-pass-go').onclick = function(){
+    var v = $('ad-pass').value.replace(/\s+/g, '').toUpperCase();
+    if (!v) return;
+    $('ad-pass-msg').textContent = '…';
+    admApi({ op: 'list', pass: v }).then(function(r){
+      if (!r || !r.ok){
+        var m = 'الكود مش مظبوط';
+        if (r && r.reason === 'blocked') m = 'محاولات كتير، استنى شوية وجرب تاني';
+        else if (r && r.left) m = 'الكود مش مظبوط · فاضل ' + toAr(r.left) + ' محاولات';
+        $('ad-pass-msg').textContent = m;
+        return;
+      }
+      ADM.pass = v;
+      $('psheet').className = 'sheet';
+      admRender(r);
+      show('v-admin');
+    }).catch(function(){ $('ad-pass-msg').textContent = 'مش عارف أوصل للسيرفر'; });
+  };
+  $('ad-pass').onkeydown = function(e){ if (e.key === 'Enter') $('ad-pass-go').click(); };
+
+  $('ad-add').onclick = function(){
+    var nm = $('ad-name').value.trim(), ph = $('ad-phone').value.trim(), pg = $('ad-pages').value.trim();
+    if (nm.length < 2){ $('ad-msg').textContent = 'اكتب الاسم'; return; }
+    if (ph.length < 8){ $('ad-msg').textContent = 'اكتب الرقم'; return; }
+    $('ad-msg').textContent = '…';
+    admApi({ op: 'add', name: nm, phone: ph, pages: pg }).then(function(r){
+      if (!r || !r.ok){
+        $('ad-msg').textContent = (r && r.reason === 'phone') ? 'الرقم ناقص' : 'مش عارف أضيف';
+        return;
+      }
+      $('ad-msg').textContent = '';
+      $('ad-name').value = ''; $('ad-phone').value = ''; $('ad-pages').value = '';
+      admRender(r);
+      toast(r.existing ? 'الرقم ده موجود، رجعته شغال' : 'اتضاف');
+    }).catch(function(){ $('ad-msg').textContent = 'مش عارف أوصل للسيرفر'; });
+  };
+
+  $('ad-list').onclick = function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var ph = b.getAttribute('data-pt'), del = b.getAttribute('data-del'), back = b.getAttribute('data-back');
+    if (ph){
+      var it = null, i;
+      for (i = 0; i < ADM.list.length; i++) if (ADM.list[i].phone === ph) it = ADM.list[i];
+      if (!it) return;
+      ADM.edit = ph;
+      $('es-name').textContent = it.name;
+      $('es-points').value = String(it.points);
+      $('es-msg').textContent = '';
+      $('esheet').className = 'sheet on';
+      setTimeout(function(){ try { $('es-points').focus(); } catch(e){} }, 260);
+      return;
+    }
+    if (del){
+      admBusy('بشيل…');
+      admApi({ op: 'remove', phone: del }).then(function(r){ if (r && r.ok){ admRender(r); toast('اتشال'); } else toast('مش عارف'); });
+      return;
+    }
+    if (back){
+      var it2 = null, j;
+      for (j = 0; j < ADM.list.length; j++) if (ADM.list[j].phone === back) it2 = ADM.list[j];
+      if (!it2) return;
+      admBusy('برجّع…');
+      admApi({ op: 'add', name: it2.name, phone: it2.phone }).then(function(r){ if (r && r.ok){ admRender(r); toast('رجع'); } else toast('مش عارف'); });
+      return;
+    }
+  };
+
+  $('ad-req').onclick = function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var ap = b.getAttribute('data-ap'), rj = b.getAttribute('data-rj');
+    if (ap){
+      admApi({ op: 'approve', row: ap }).then(function(r){ if (r && r.ok){ admRender(r); toast('اتوافق عليه'); } else toast('مش عارف'); });
+    } else if (rj){
+      admApi({ op: 'reject', row: rj }).then(function(r){ if (r && r.ok){ admRender(r); toast('اترفض'); } else toast('مش عارف'); });
+    }
+  };
+
+  $('esheet-x').onclick = function(){ $('esheet').className = 'sheet'; };
+  $('esheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
+  $('es-save').onclick = function(){
+    var v = $('es-points').value.replace(/[^0-9]/g, '');
+    if (v === ''){ $('es-msg').textContent = 'اكتب رقم'; return; }
+    $('es-msg').textContent = '…';
+    admApi({ op: 'points', phone: ADM.edit, points: v }).then(function(r){
+      if (r && r.ok){
+        $('esheet').className = 'sheet';
+        admRender(r);
+        toast('اتظبطت');
+      } else $('es-msg').textContent = 'مش عارف أحفظ';
+    }).catch(function(){ $('es-msg').textContent = 'مش عارف أوصل للسيرفر'; });
+  };
+
+  $('ad-reset').onclick = function(){
+    var now = Date.now();
+    if (!ADM.delT || now - ADM.delT > 4000){
+      ADM.delT = now;
+      $('ad-reset').textContent = 'متأكد؟ اضغط تاني';
+      $('ad-reset-msg').textContent = 'ده هيصفّر صفحات ونقاط كل اللاعبين.';
+      return;
+    }
+    ADM.delT = 0;
+    $('ad-reset').textContent = 'صفّر الترتيب';
+    $('ad-reset-msg').textContent = '…';
+    admApi({ op: 'reset' }).then(function(r){
+      if (r && r.ok){ admRender(r); $('ad-reset-msg').textContent = 'اتصفّر'; toast('الترتيب اتصفّر'); }
+      else $('ad-reset-msg').textContent = 'مش عارف';
+    }).catch(function(){ $('ad-reset-msg').textContent = 'مش عارف أوصل للسيرفر'; });
+  };
+})();
+
 (function boot(){
   applySet();
   loadIp();
   if (['Amiri Quran','Scheherazade New','Lateef'].indexOf(S.set.font) > -1) ensureQuranFonts();
-  var saved = '';
-  try { saved = localStorage.getItem('kt_phone') || ''; } catch(e){}
-  if (saved){
-    $('phone').value = saved;
-    api('apiLogin', [saved]).then(function(r){
-      if (r.ok){
-        S.phone = saved; S.me = r.me; S.board = r.board || []; S.season = r.season;
-        mergeServerSet(r.me); applySet();
-        if (r.presence != null) setPresence(r.presence);
-        renderProfile(); show('v-profile');
-        presenceStart(saved);
-      }
-    }).catch(function(){});
+  var saved = '', cached = null;
+  try {
+    saved = localStorage.getItem('kt_phone') || '';
+    cached = JSON.parse(localStorage.getItem('kt_me') || 'null');
+  } catch(e){}
+  if (!saved) return;
+  $('phone').value = saved;
+  if (cached && cached.name){
+    S.phone = saved; S.me = cached; S.board = [];
+    renderProfile(); show('v-profile');
+    presenceStart(saved);
   }
+  api('apiLogin', [saved]).then(function(r){
+    if (r && r.ok){
+      S.phone = saved; S.me = r.me; S.board = r.board || []; S.season = r.season;
+      mergeServerSet(r.me); applySet();
+      try { localStorage.setItem('kt_me', JSON.stringify(r.me)); } catch(e){}
+      if (r.presence != null) setPresence(r.presence);
+      renderProfile(); show('v-profile');
+      presenceStart(saved);
+      return;
+    }
+    if (r && (r.reason === 'unknown' || r.reason === 'pending')){
+      try { localStorage.removeItem('kt_phone'); localStorage.removeItem('kt_me'); } catch(e){}
+      S.me = null;
+      $('login-msg').textContent = (r.reason === 'pending') ? 'طلبك لسه مستني موافقة' : 'الرقم ده مش مسجل، اطلب انضمام تحت';
+      show('v-login');
+      return;
+    }
+    if (!cached) $('login-msg').textContent = 'مش قادر أدخل دلوقتي، اضغط دخول تاني';
+  }).catch(function(){
+    if (!cached) $('login-msg').textContent = 'النت مش مظبوط، اضغط دخول تاني';
+  });
 })();
 </script>
 

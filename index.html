@@ -145,6 +145,9 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .srow .sn{color:var(--muted);font-size:12.5px}
 .srow.cur{border-color:var(--accent2);background:rgba(18,130,99,.18)}
 .streak{display:inline-block;font-size:12px;font-weight:700;color:var(--gold);background:rgba(224,187,79,.1);border:1px solid rgba(224,187,79,.25);border-radius:999px;padding:2px 9px;margin-top:6px}
+.todayline{display:block;width:100%;margin:10px auto 0;font-family:inherit;font-size:13px;font-weight:800;border-radius:12px;padding:9px 12px;cursor:pointer;
+  background:rgba(18,130,99,.14);border:1px solid rgba(18,130,99,.5);color:#9fe6c9}
+.todayline.done{background:rgba(224,187,79,.08);border-color:rgba(224,187,79,.28);color:var(--gold);cursor:default}
 .mpage{aspect-ratio:1260 / 2038}
 html{background:#0b0f0e}
 body.night{background:#0a0705}
@@ -472,6 +475,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
         <div class="me-name" id="me-name"></div>
         <div class="me-sub" id="me-sub"></div>
         <div id="me-streak"></div>
+        <div id="me-today"></div>
       </div>
       <div class="stats">
         <div class="stat big"><b id="me-points">0</b><span>نقطة</span></div>
@@ -882,6 +886,18 @@ function renderProfile(){
   $('me-name').textContent = m.name;
   $('me-sub').textContent = m.pages >= 604 ? 'ختمت المصحف 🎉' : 'واصل جزء ' + toAr(m.juz) + ' من 30';
   if ($('me-streak')) $('me-streak').innerHTML = (m.streak > 0) ? ('<span class="streak">متواصل ' + toAr(m.streak) + ' يوم</span>') : '';
+  var td = $('me-today');
+  if (td){
+    if (m.today){
+      td.innerHTML = '<div class="todayline done">حفظت النهاردة ✓ · شغلك ماشي</div>';
+    } else if (m.pages >= 604){
+      td.innerHTML = '<div class="todayline done">ختمت المصحف كله 🎉</div>';
+    } else {
+      td.innerHTML = '<button class="todayline" id="btn-today">لسه ما حفظتش النهاردة · صفحتك الجاية ' + toAr(m.pages + 1) + '</button>';
+      var bt = $('btn-today');
+      if (bt) bt.onclick = function(){ openReaderPage(m.pages + 1); };
+    }
+  }
   countUp($('me-points'), m.points, 520);
   $('me-pages').textContent = toAr(m.pages);
   $('me-juz').textContent = toAr(m.juz);
@@ -1296,6 +1312,7 @@ function doSave(){
   var okOrder = (page === next);
   if (okOrder){
     S.me.pages = next;
+    S.me.today = 1;
     S.me.points = prev.points + 10;
     S.me.juz = next <= 21 ? 1 : Math.min(30, 2 + Math.floor((next - 22) / 20));
     renderProfile();
@@ -1325,7 +1342,7 @@ function doSave(){
       btn.textContent = 'حفظ ✓'; btn.disabled = false;
       toast('خد وقتك، الصفحة مش محفوظة — استنى ' + toAr(r.wait || 30) + ' ثانية');
     } else if (r.reason === 'order'){
-      S.me.pages = r.pages; S.me.points = r.points; S.me.juz = r.juz;
+      S.me.pages = r.pages; S.me.points = r.points; S.me.juz = r.juz; S.me.today = 1;
       renderProfile();
       btn.textContent = 'حفظ ✓';
       toast('لازم تحفظ بالترتيب — صفحتك الجاية ' + toAr((r.pages || 0) + 1));

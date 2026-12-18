@@ -1,4 +1,4 @@
-var CACHE = 'khatma-v3';
+var CACHE = 'khatma-v4';
 var CORE = ['./', './index.html', './manifest.json', './kt-192.png', './kt-512.png', './kt-mask512.png'];
 var IMG_HOSTS = ['cdn.jsdelivr.net', 'raw.githubusercontent.com'];
 

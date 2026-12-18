@@ -531,6 +531,11 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <div class="orsep" style="display:none"><span>أو برقم تليفونك</span></div>
       <label for="phone">رقم التليفون</label>
       <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx">
+      <div id="code-wrap" class="hidden" style="margin-top:12px">
+        <label for="lcode">كود الدخول</label>
+        <input id="lcode" type="tel" inputmode="numeric" autocomplete="one-time-code" placeholder="6 أرقام من الأدمن">
+        <div class="adm-sub" style="margin-top:8px">الكود بتاخده من مسؤول التحدي، وصالح 30 دقيقة ولمرة واحدة. بعد كده الجهاز ده مش هيطلبه تاني.</div>
+      </div>
       <button id="btn-login" class="btn primary">دخول</button>
       <div id="login-msg" class="msg"></div>
     </div>
@@ -869,7 +874,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
-    <div class="verline" id="app-ver">الإصدار 36</div>
+    <div class="verline" id="app-ver">الإصدار 37</div>
   </div>
 </div>
 
@@ -973,7 +978,7 @@ function esc(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
-var API_BASE = 'https://script.google.com/macros/s/AKfycbxtVUGeg6SFXy8d5NjDMpQX782zIRsvM0zTqpbO_aAZCAKzJNUk8VCSePOFu5L3xa3oSw/exec';
+var API_BASE = 'https://script.google.com/macros/s/AKfycbwMl6qPQLR7vRCJBTKCzr83Hd_nfgIT9K9r7kXF06X5UVJab6chkcXgRuZGBSqy6UdFEw/exec';
 var XO = { jsonp: false, cb: 0 };
 
 var META = { ip: '', ua: String(navigator.userAgent || '').slice(0, 200),
@@ -988,7 +993,7 @@ function loadIp(){
 function apiMap(fn, a){
   a = a || [];
   switch (fn) {
-    case 'apiLogin':        return { action: 'login', p: { phone: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
+    case 'apiLogin':        return { action: 'login', p: { phone: a[0], code: a[1] || '', tok: a[2] || S.tok || '', ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiBoard':        return { action: 'board', p: {} };
     case 'apiPage':         return { action: 'page', p: { n: a[0] } };
     case 'apiSave':         return { action: 'save', p: { phone: a[0], page: a[1], ip: META.ip, ua: META.ua, dev: META.dev } };
@@ -1050,6 +1055,7 @@ function api(fn, args){
   }
   var m = apiMap(fn, args);
   if (!m) return Promise.reject(new Error('unknown api ' + fn));
+  if (m.p && m.action !== 'login') m.p.tok = S.tok || '';
   if (!XO.jsonp){
     return xoPost(m.action, m.p).catch(function(){ XO.jsonp = true; return xoJsonp(m.action, m.p); });
   }
@@ -1723,20 +1729,33 @@ function avatarHtml(photo, name, cls){
 function doLogin(){
   var p = $('phone').value.trim();
   if (p.replace(/\D/g,'').length < 8){ $('login-msg').textContent = 'اكتب رقم تليفون صحيح'; return; }
+  var codeEl = $('lcode');
+  var code = codeEl ? codeEl.value.replace(/\D/g,'') : '';
   $('login-msg').textContent = '';
   $('btn-login').disabled = true;
-  api('apiLogin', [p]).then(function(r){
+  api('apiLogin', [p, code]).then(function(r){
     $('btn-login').disabled = false;
     if (r.ok){
       S.phone = p; S.me = r.me; S.board = r.board || []; S.season = r.season;
+      if (r.token) S.tok = r.token;
       mergeServerSet(r.me); applySet();
-      try { localStorage.setItem('kt_phone', p); localStorage.setItem('kt_me', JSON.stringify(r.me)); } catch(e){}
+      try { localStorage.setItem('kt_phone', p); localStorage.setItem('kt_me', JSON.stringify(r.me)); localStorage.setItem('kt_tok', S.tok || ''); } catch(e){}
       $('join').className = 'card hidden';
+      if ($('code-wrap')) $('code-wrap').className = 'hidden';
       if (r.presence != null) setPresence(r.presence);
       renderProfile();
       show('v-profile');
       presenceStart(p);
       window.scrollTo(0,0);
+    } else if (r.reason === 'need_code'){
+      $('login-msg').className = 'msg ok';
+      $('login-msg').textContent = 'اكتب كود الدخول اللي واخده من مسؤول التحدي';
+      if ($('code-wrap')) $('code-wrap').className = '';
+      setTimeout(function(){ try { $('lcode').focus(); } catch(e){} }, 220);
+    } else if (r.reason === 'bad_code'){
+      $('login-msg').className = 'msg';
+      $('login-msg').textContent = 'الكود غلط أو انتهت مدته، اطلب كود جديد';
+      if ($('code-wrap')) $('code-wrap').className = '';
     } else if (r.reason === 'pending'){
       $('login-msg').className = 'msg ok';
       $('login-msg').textContent = 'طلبك وصل ومستني الموافقة، هتقدر تدخل أول ما يتم قبولك.';
@@ -1754,7 +1773,6 @@ function doLogin(){
   });
 }
 
- 
 /* ---------------- الدخول بحساب جوجل ---------------- */
 var GID_CLIENT = '604020215113-nd0dj8ove16du4qmptn26d57igjd5ruj.apps.googleusercontent.com';
 var G = { cred: null, busy: false };
@@ -2889,7 +2907,8 @@ function admRemember(pass){
            '<div class="info"><div class="nm">' + esc(it.name) + (it.active ? '' : ' <span class="adm-off">موقوف</span>') + '</div>' +
            '<div class="sub">' + esc(it.phone) + ' · ' + toAr(it.pages) + ' صفحة</div></div>' +
            '<div class="pts">' + toAr(it.points) + '<small>نقطة</small></div>' +
-           '<div class="acts"><button class="linkbtn" data-pt="' + esc(it.phone) + '">تعديل</button>' +
+           '<div class="acts"><button class="linkbtn" data-code="' + esc(it.phone) + '">كود</button>' +
+           '<button class="linkbtn" data-pt="' + esc(it.phone) + '">تعديل</button>' +
            '<button class="linkbtn" data-' + (it.active ? 'del' : 'back') + '="' + esc(it.phone) + '">' +
            (it.active ? 'حذف' : 'رجّع') + '</button></div></div>';
     }
@@ -2947,7 +2966,19 @@ function admRemember(pass){
   $('ad-list').onclick = function(e){
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
-    var ph = b.getAttribute('data-pt'), del = b.getAttribute('data-del'), back = b.getAttribute('data-back');
+    var ph = b.getAttribute('data-pt'), del = b.getAttribute('data-del'), back = b.getAttribute('data-back'), cd = b.getAttribute('data-code');
+    if (cd){
+      var nm = '';
+      for (var q = 0; q < ADM.list.length; q++) if (ADM.list[q].phone === cd) nm = ADM.list[q].name;
+      admBusy('بجيب كود…');
+      admApi({ op: 'code', phone: cd }).then(function(r){
+        if (r && r.ok){
+          admBusy('');
+          window.prompt('كود دخول ' + nm + ' (صالح 30 دقيقة ولمرة واحدة) — انسخه وابعتهوله:', r.code);
+        } else { admBusy(''); toast('مش عارف أعمل كود'); }
+      }).catch(function(){ admBusy(''); toast('النت مش مظبوط'); });
+      return;
+    }
     if (ph){
       var it = null, i;
       for (i = 0; i < ADM.list.length; i++) if (ADM.list[i].phone === ph) it = ADM.list[i];
@@ -3028,6 +3059,7 @@ function admRemember(pass){
   var saved = '', cached = null;
   try {
     saved = localStorage.getItem('kt_phone') || '';
+    S.tok = localStorage.getItem('kt_tok') || '';
     cached = JSON.parse(localStorage.getItem('kt_me') || 'null');
   } catch(e){}
   if (!saved) return;
@@ -3037,8 +3069,10 @@ function admRemember(pass){
     renderProfile(); show('v-profile');
     presenceStart(saved);
   }
-  api('apiLogin', [saved]).then(function(r){
+  api('apiLogin', [saved, '', S.tok]).then(function(r){
     if (r && r.ok){
+      if (r.token) S.tok = r.token;
+      try { localStorage.setItem('kt_tok', S.tok || ''); } catch(e){}
       S.phone = saved; S.me = r.me; S.board = r.board || []; S.season = r.season;
       mergeServerSet(r.me); applySet();
       try { localStorage.setItem('kt_me', JSON.stringify(r.me)); } catch(e){}
@@ -3046,6 +3080,14 @@ function admRemember(pass){
       renderProfile(); show('v-profile');
       presenceStart(saved);
       setTimeout(queueFlush, 2500);
+      return;
+    }
+    if (r && r.reason === 'need_code'){
+      S.me = null;
+      try { localStorage.removeItem('kt_me'); } catch(e){}
+      $('login-msg').textContent = 'محتاج كود دخول للجهاز ده — اطلبه من مسؤول التحدي';
+      if ($('code-wrap')) $('code-wrap').className = '';
+      show('v-login');
       return;
     }
     if (r && (r.reason === 'unknown' || r.reason === 'pending')){

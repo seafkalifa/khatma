@@ -670,6 +670,8 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
       <div class="presence" id="me-presence"></div>
       <div class="me-hero">
         <div class="av xl" id="me-photo">؟</div>
+        <div><button class="linkbtn" id="btn-photo" style="font-size:12px;padding:2px 6px">📷 غيّر صورتك</button></div>
+        <input type="file" id="photo-file" accept="image/*" style="display:none">
         <div class="me-name" id="me-name"></div>
         <div><button class="linkbtn" id="btn-rename" style="font-size:12px;padding:2px 6px">✏️ غيّر اسمك</button></div>
         <div class="me-sub" id="me-sub"></div>
@@ -874,7 +876,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
-    <div class="verline" id="app-ver">الإصدار 38</div>
+    <div class="verline" id="app-ver">الإصدار 39</div>
   </div>
 </div>
 
@@ -978,7 +980,7 @@ function esc(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
-var API_BASE = 'https://script.google.com/macros/s/AKfycbx4KCcUPLrUvuW-3mLf5Xcv45i_esnROY5xF1Bh7MLGTaRHUkbObWAMPlhrKoLRTkHmUw/exec';
+var API_BASE = 'https://script.google.com/macros/s/AKfycbzJvKKxVqMR2uwAtdse3mtb3Oyh_lziDjM4JY7MWyRc6iVbg4esjRXMd3vaIjqQSWPggg/exec';
 var XO = { jsonp: false, cb: 0 };
 
 var META = { ip: '', ua: String(navigator.userAgent || '').slice(0, 200),
@@ -1006,6 +1008,7 @@ function apiMap(fn, a){
     case 'apiRename':       return { action: 'rename', p: { phone: a[0], name: a[1] } };
     case 'apiGoogleLogin':  return { action: 'glogin', p: { token: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiGoogleLink':   return { action: 'glink', p: { token: a[0], phone: a[1], ip: META.ip, ua: META.ua, dev: META.dev } };
+    case 'apiSavePhoto':    return { action: 'photo', p: { phone: a[0], photo: a[1] || '', ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiQuiz':         return { action: 'quiz', p: { phone: a[0], lvl: a[1], correct: a[2], total: a[3], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiAdmin':        var ap = a[0] || {};
                             return { action: 'admin', p: ap };
@@ -1446,6 +1449,9 @@ function qzDone(){
   });
 }
 (function(){
+  var bp = $('btn-photo'); if (bp) bp.onclick = photoPick;
+  var pf = $('photo-file');
+  if (pf) pf.onchange = function(){ if (this.files && this.files[0]) photoSend(this.files[0]); };
   var b = $('btn-quiz'); if (b) b.onclick = qzOpen;
   var k = $('qz-back'); if (k) k.onclick = function(){ show('v-profile'); };
 })();
@@ -2058,6 +2064,45 @@ function certFile(){
     if (c.toBlob) c.toBlob(function(b){ res(b ? new File([b], 'khatma-certificate.png', { type: 'image/png' }) : null); }, 'image/png');
     else res(null);
   });
+}
+
+function photoPick(){
+  var f = $('photo-file'); if (!f) return;
+  f.value = '';
+  f.click();
+}
+function photoSend(file){
+  if (!file) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var SZ = 320;
+      var w = img.width, hh = img.height;
+      var k = Math.min(1, SZ / Math.max(w, hh));
+      w = Math.round(w * k); hh = Math.round(hh * k);
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = hh;
+      var cx = cv.getContext('2d');
+      cx.drawImage(img, 0, 0, w, hh);
+      var data = '';
+      try { data = cv.toDataURL('image/jpeg', 0.82); } catch (e) { toast('مش عارف أقرا الصورة'); return; }
+      toast('برفع الصورة…');
+      api('apiSavePhoto', [S.phone, data]).then(function(r){
+        if (r && r.ok){
+          S.me.photo = r.photo;
+          try { localStorage.setItem('kt_me', JSON.stringify(S.me)); } catch (e) {}
+          renderProfile();
+          toast('صورتك اتغيرت ✓', true);
+        } else {
+          toast('مش عارف أرفع الصورة، جرب تاني');
+        }
+      }).catch(function(){ toast('النت مش مظبوط'); });
+    };
+    img.onerror = function(){ toast('الصورة مش مظبوطة'); };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(file);
 }
 
 function renderProfile(){

@@ -178,6 +178,12 @@ h1,.top h1,h2.sec,.me-name,.sheet-hd b,.card>div[style*='font-weight:800']{font-
 .certnote{max-width:520px;margin:10px auto 20px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
 .installnote{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 4px}
 .nmpencil{display:inline-block;margin-right:6px;font-size:12px;color:var(--muted);cursor:pointer;vertical-align:middle}
+.orsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:0 0 12px}
+.orsep:before,.orsep:after{content:'';flex:1;height:1px;background:var(--line)}
+.linkpick{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--soft);border:1px solid var(--line);
+  border-radius:13px;padding:11px 12px;margin-bottom:8px;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.linkpick:active{transform:scale(.99)}
+.linkpick small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:2px}
 .todayline.done{background:rgba(224,187,79,.08);border-color:rgba(224,187,79,.28);color:var(--gold);cursor:default}
 .mpage{aspect-ratio:1260 / 2038}
 html{background:#0b0f0e}
@@ -382,6 +388,11 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     </div>
 
     <div class="card">
+      <div id="gbtn-wrap" style="margin-bottom:14px">
+        <div id="gbtn"></div>
+        <div id="gbtn-msg" class="msg"></div>
+      </div>
+      <div class="orsep"><span>أو برقم تليفونك</span></div>
       <label for="phone">رقم التليفون</label>
       <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx">
       <button id="btn-login" class="btn primary">دخول</button>
@@ -479,7 +490,16 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     </div>
   </div>
 
-  <div class="sheet" id="nsheet">
+  <div class="sheet" id="lsheet">
+  <div class="sheet-in">
+    <div class="sheet-hd"><b>انت مين في التحدي؟</b><button class="iconbtn" id="lsheet-x">✕</button></div>
+    <div class="adm-sub" id="lsheet-sub">دلوقتي بنربط حساب جوجل باسمك عشان متكتبش رقمك كل مرة. اختار اسمك من اللستة.</div>
+    <div id="lsheet-list" style="max-height:52vh;overflow-y:auto"></div>
+    <div id="lsheet-msg" class="msg"></div>
+  </div>
+</div>
+
+<div class="sheet" id="nsheet">
   <div class="sheet-in">
     <div class="sheet-hd"><b>غيّر اسمك</b><button class="iconbtn" id="nsheet-x">✕</button></div>
     <div class="adm-sub">الاسم ده اللي بيظهر لكل الناس في الترتيب.</div>
@@ -758,6 +778,8 @@ function apiMap(fn, a){
     case 'apiHeartbeat':    return { action: 'heartbeat', p: { phone: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiPresence':     return { action: 'presence', p: {} };
     case 'apiRename':       return { action: 'rename', p: { phone: a[0], name: a[1] } };
+    case 'apiGoogleLogin':  return { action: 'glogin', p: { token: a[0], ip: META.ip, ua: META.ua, dev: META.dev } };
+    case 'apiGoogleLink':   return { action: 'glink', p: { token: a[0], phone: a[1], ip: META.ip, ua: META.ua, dev: META.dev } };
     case 'apiAdmin':        var ap = a[0] || {};
                             return { action: 'admin', p: ap };
   }
@@ -946,6 +968,76 @@ function doLogin(){
 }
 
  
+/* ---------------- الدخول بحساب جوجل ---------------- */
+var GID_CLIENT = '604020215113-nd0dj8ove16du4qmptn26d57igjd5ruj.apps.googleusercontent.com';
+var G = { cred: null, busy: false };
+
+function googleInit(){
+  var s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.async = true;
+  s.onload = function(){
+    try {
+      google.accounts.id.initialize({ client_id: GID_CLIENT, callback: googleCred, auto_select: false, cancel_on_tap_outside: true });
+      var w = $('gbtn');
+      if (w){
+        google.accounts.id.renderButton(w, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'ar', width: 320 });
+      }
+    } catch(e){}
+  };
+  s.onerror = function(){ var m = $('gbtn-msg'); if (m) m.textContent = 'الدخول بجوجل مش متاح دلوقتي'; };
+  document.head.appendChild(s);
+}
+
+function googleCred(res){
+  if (!res || !res.credential){ return; }
+  G.cred = res.credential;
+  var m = $('gbtn-msg');
+  if (m) m.textContent = '…';
+  api('apiGoogleLogin', [res.credential]).then(function(r){
+    if (m) m.textContent = '';
+    if (r && r.ok){ googleEnter(r); return; }
+    if (r && r.reason === 'link'){
+      googleAskLink(r);
+      return;
+    }
+    if (r && r.reason === 'unknown'){
+      if (m) m.textContent = 'حساب جوجل ده مش في التحدي. اطلب انضمام تحت وانتظر الموافقة.';
+      var jn = $('j-name'); if (jn && r.gname) jn.value = r.gname;
+      var jp = $('join'); if (jp) jp.className = 'card';
+      return;
+    }
+    if (m) m.textContent = (r && r.reason === 'bad_token') ? 'جوجل رفض التحقق، جرب تاني' : 'مش عارف أدخل بحساب جوجل دلوقتي';
+  }).catch(function(){ if (m) m.textContent = 'النت مش مظبوط'; });
+}
+
+function googleEnter(r){
+  S.phone = r.me.phone; S.me = r.me; S.board = r.board || []; S.season = r.season;
+  mergeServerSet(r.me); applySet();
+  try { localStorage.setItem('kt_phone', r.me.phone); localStorage.setItem('kt_me', JSON.stringify(r.me)); } catch(e){}
+  if (r.presence != null) setPresence(r.presence);
+  renderProfile(); show('v-profile');
+  presenceStart(r.me.phone);
+  setTimeout(queueFlush, 2000);
+  window.scrollTo(0, 0);
+}
+
+function googleAskLink(r){
+  var host = $('lsheet-list');
+  if (!host) return;
+  var list = r.candidates || [];
+  var h = '';
+  if (r.gname) h += '<div class="adm-sub" style="margin-bottom:10px">حساب جوجل: <b style="color:var(--gold)">' + esc(r.gname) + '</b></div>';
+  for (var i = 0; i < list.length; i++){
+    h += '<button class="linkpick" data-ph="' + esc(list[i].phone) + '">' + esc(list[i].name) +
+         '<small>رقمك بينتهي بـ ' + esc(list[i].tail) + '</small></button>';
+  }
+  if (!h) h = '<div class="loading">مفيش أسماء متاحة للربط</div>';
+  host.innerHTML = h;
+  $('lsheet-msg').textContent = '';
+  $('lsheet').className = 'sheet on';
+}
+
 /* ---------------- الموبايل: تطبيق + من غير نت ---------------- */
 var PWA = { deferred: null, queued: 0 };
 
@@ -1701,6 +1793,23 @@ $('btn-login').onclick = doLogin;
 $('phone').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
 $('btn-join').onclick = doJoin;
 $('btn-read').onclick = openReader;
+$('lsheet-x').onclick = function(){ $('lsheet').className = 'sheet'; };
+$('lsheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
+$('lsheet-list').onclick = function(e){
+  var b = e.target.closest ? e.target.closest('button') : null;
+  if (!b || !G.cred) return;
+  var ph = b.getAttribute('data-ph');
+  $('lsheet-msg').textContent = '…';
+  api('apiGoogleLink', [G.cred, ph]).then(function(r){
+    if (r && r.ok){
+      $('lsheet').className = 'sheet';
+      googleEnter(r);
+      toast('اتربط حسابك');
+    } else {
+      $('lsheet-msg').textContent = 'مش عارف أربطه، جرب تاني';
+    }
+  }).catch(function(){ $('lsheet-msg').textContent = 'النت مش مظبوط'; });
+};
 $('btn-rename').onclick = renameOpen;
 $('nsheet-x').onclick = function(){ $('nsheet').className = 'sheet'; };
 $('nsheet').onclick = function(e){ if (e.target === this) this.className = 'sheet'; };
@@ -2031,6 +2140,7 @@ function admRemember(pass){
 (function boot(){
   applySet();
   pwaInit();
+  googleInit();
   loadIp();
   if (['Amiri Quran','Scheherazade New','Lateef'].indexOf(S.set.font) > -1) ensureQuranFonts();
   var saved = '', cached = null;

@@ -362,6 +362,14 @@ h2.sec{font-size:15px;font-weight:800;color:var(--muted);margin:24px 2px 10px}
 .qzbig{font-size:44px;font-weight:900;color:var(--gold);margin:4px 0 2px;line-height:1.2}
 .qzpts{font-size:16px;font-weight:800;margin:10px 0 2px;color:var(--muted)}
 .qzpts.ok{color:var(--accent2)}
+.qzchain{display:flex;gap:8px;margin-top:10px}
+.qzstep{flex:1 1 0;text-align:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 4px;background:var(--soft)}
+.qzstep b{display:block;font-size:13px;font-weight:900;color:var(--ink)}
+.qzstep span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.qzstep.on{border-color:var(--accent2);background:#123a2d}
+.qzstep.on b{color:#8fe6c6}
+.qzstep.done{border-color:rgba(224,187,79,.5)}
+.qzstep.done b{color:var(--gold)}
 /* أدوات: السبحة والأذكار */
 .toolrow{display:flex;gap:10px;margin-top:4px}
 .toolbtn{flex:1 1 0;background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:13px 10px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center}
@@ -839,7 +847,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
-    <div class="verline" id="app-ver">الإصدار 29</div>
+    <div class="verline" id="app-ver">الإصدار 32</div>
   </div>
 </div>
 
@@ -1128,7 +1136,67 @@ var QB = [
 ["في أي سنة هجرية فُتحت مكة؟","السنة السادسة","السنة السابعة","السنة الثامنة","السنة التاسعة",2,"h","s"],
 ["من الخليفة الذي جمع الناس على مصحف واحد ونسخ منه المصاحف؟","أبو بكر الصديق","عمر بن الخطاب","عثمان بن عفان","علي بن أبي طالب",2,"h","p"],
 ["ما الشهر الذي وقعت فيه غزوة تبوك؟","رمضان","رجب","ذو القعدة","شعبان",1,"h","s"],
-["من النبي الذي كلّمه الله تعالى مباشرة؟","موسى عليه السلام","عيسى عليه السلام","إبراهيم عليه السلام","نوح عليه السلام",0,"h","p"]
+["من النبي الذي كلّمه الله تعالى مباشرة؟","موسى عليه السلام","عيسى عليه السلام","إبراهيم عليه السلام","نوح عليه السلام",0,"h","p"],
+["ما اسم السورة التي تُسمى «أم الكتاب»؟","البقرة","الفاتحة","الإخلاص","يس",1,"e","q"],
+["على أي نبي أُنزلت التوراة؟","موسى عليه السلام","عيسى عليه السلام","داود عليه السلام","محمد ﷺ",0,"e","p"],
+["على أي نبي أُنزل الإنجيل؟","موسى عليه السلام","داود عليه السلام","إبراهيم عليه السلام","عيسى عليه السلام",3,"e","p"],
+["ما أول شهر في السنة الهجرية؟","رمضان","ذو الحجة","محرم","رجب",2,"e","s"],
+["من الملك الموكل بالمطر والنبات؟","جبريل","ميكائيل","إسرافيل","مالك",1,"e","a"],
+["أين يوجد الحجر الأسود؟","الكعبة","المسجد النبوي","المسجد الأقصى","جبل عرفات",0,"e","f"],
+["كم عدد أبواب الجنة؟","سبعة","تسعة","عشرة","ثمانية",3,"e","a"],
+["من أول من أذّن في الإسلام؟","أبو بكر الصديق","عمر بن الخطاب","بلال بن رباح","زيد بن ثابت",2,"e","p"],
+["كم عدد التكبيرات في صلاة الجنازة؟","ثلاث","أربع","خمس","اثنتان",1,"e","f"],
+["ما الشهر الذي يُستحب صيام ستة أيام منه بعد رمضان؟","شوال","شعبان","محرم","رجب",0,"e","f"],
+["بماذا يُستحب أن يُفطر الصائم؟","اللبن","العسل","الفاكهة","التمر",3,"e","f"],
+["في أي مدينة يوجد المسجد الأقصى؟","مكة","المدينة","القدس","دمشق",2,"e","s"],
+["ما السورة التي تُسمى «سورة التوحيد»؟","الفلق","الإخلاص","الناس","الكوثر",1,"e","q"],
+["في أي شهر وقع فتح مكة؟","رمضان","شعبان","رجب","شوال",0,"e","s"],
+["من الخليفة الراشدي الثالث؟","عمر بن الخطاب","علي بن أبي طالب","أبو بكر الصديق","عثمان بن عفان",3,"e","p"],
+["كم عدد أشهر السنة الهجرية؟","10","11","12","13",2,"e","f"],
+["من الصحابي الذي لقبه النبي ﷺ بـ«أبو تراب»؟","أبو بكر الصديق","علي بن أبي طالب","عمر بن الخطاب","معاذ بن جبل",1,"e","p"],
+["في أي ليالٍ تُرجى ليلة القدر؟","العشر الأواخر من رمضان","أول رمضان","ليلة النصف من شعبان","أول ذي الحجة",0,"e","f"],
+["ما اسم الغزوة التي تُسمى أيضًا «غزوة الأحزاب»؟","بدر","أُحد","حنين","الخندق",3,"e","s"],
+["بماذا يبدأ الأذان؟","أشهد أن لا إله إلا الله","حي على الصلاة","الله أكبر","لا إله إلا الله",2,"e","f"],
+["كم عدد ركعات صلاة الجمعة؟","ثلاث","ركعتان","أربع","خمس",1,"m","f"],
+["ما السورة التي تُسمى «السبع المثاني»؟","الفاتحة","البقرة","الكهف","يس",0,"m","q"],
+["في أي سنة هجرية وقعت غزوة الخندق؟","الثالثة","الرابعة","السادسة","الخامسة",3,"m","s"],
+["من أم المؤمنين الملقبة بـ«الصديقة»؟","حفصة بنت عمر","أم سلمة","عائشة بنت أبي بكر","زينب بنت جحش",2,"m","s"],
+["كم عدد أشواط السعي بين الصفا والمروة؟","ثلاثة","سبعة","خمسة","تسعة",1,"m","f"],
+["ما مقدار نصاب زكاة الذهب؟","85 جرامًا","50 جرامًا","100 جرام","20 جرامًا",0,"m","f"],
+["ما أول غزوة قاتل فيها المسلمون الروم؟","تبوك","حنين","خيبر","مؤتة",3,"m","s"],
+["من الصحابي الذي أشار بحفر الخندق؟","أبو بكر الصديق","عمر بن الخطاب","سلمان الفارسي","خالد بن الوليد",2,"m","p"],
+["كم سنة دعا النبي ﷺ في مكة بعد البعثة؟","10 سنوات","13 سنة","15 سنة","20 سنة",1,"m","s"],
+["من الصحابي الذي كتب صحيفة صلح الحديبية؟","علي بن أبي طالب","زيد بن ثابت","معاذ بن جبل","أبو بكر الصديق",0,"m","p"],
+["في أي سنة هجرية كان صلح الحديبية؟","الرابعة","الثامنة","الثانية","السادسة",3,"m","s"],
+["ما السورة التي تُسمى «سورة القتال»؟","الأنفال","التوبة","محمد","الفتح",2,"m","q"],
+["كم عدد ركعات السنن الرواتب في اليوم؟","10 ركعات","12 ركعة","8 ركعات","6 ركعات",1,"m","f"],
+["في أي يوم يقف الحجاج بعرفة؟","التاسع من ذي الحجة","الثامن من ذي الحجة","العاشر من ذي الحجة","الأول من ذي الحجة",0,"m","f"],
+["ما السورة التي نزلت في صلح الحديبية؟","النصر","الممتحنة","الحجرات","الفتح",3,"m","q"],
+["من أول قائد للمسلمين في غزوة مؤتة؟","جعفر بن أبي طالب","عبد الله بن رواحة","زيد بن حارثة","خالد بن الوليد",2,"m","s"],
+["من الصحابي الذي روى أكثر أحاديث النبي ﷺ؟","عبد الله بن عمر","أبو هريرة","أنس بن مالك","عائشة",1,"m","p"],
+["من الخليفة الذي وضع التاريخ الهجري؟","عمر بن الخطاب","أبو بكر الصديق","عثمان بن عفان","علي بن أبي طالب",0,"m","p"],
+["كم عدد أبواب جهنم كما ورد في القرآن؟","ثمانية","خمسة","ستة","سبعة",3,"m","a"],
+["من النبي الذي سأل الله أن يُريه كيف يُحيي الموتى؟","موسى عليه السلام","عيسى عليه السلام","إبراهيم عليه السلام","نوح عليه السلام",2,"m","p"],
+["من أول من أسلم من الموالي؟","بلال بن رباح","زيد بن حارثة","سلمان الفارسي","صهيب الرومي",1,"h","p"],
+["في أي سنة هجرية وقعت غزوة حنين؟","الثامنة","السادسة","التاسعة","العاشرة",0,"h","s"],
+["من القائد الثاني للمسلمين في مؤتة بعد زيد بن حارثة؟","عبد الله بن رواحة","خالد بن الوليد","أبو عبيدة بن الجراح","جعفر بن أبي طالب",3,"h","s"],
+["ما السورة التي تُسمى «سورة الفرائض»؟","البقرة","المائدة","النساء","الأنفال",2,"h","q"],
+["في أي سنة هجرية توفي النبي ﷺ؟","العاشرة","الحادية عشرة","الثانية عشرة","التاسعة",1,"h","s"],
+["كم كان عمر النبي ﷺ عند وفاته؟","63 سنة","60 سنة","65 سنة","70 سنة",0,"h","s"],
+["ما الغزوة التي هُزم فيها المسلمون بسبب مخالفة الرماة؟","بدر","الخندق","حنين","أُحد",3,"h","s"],
+["ما السورة التي ذُكر فيها «أبو لهب» باسمه؟","قريش","الكافرون","المسد","النصر",2,"h","q"],
+["ما الغزوة التي تُسمى «غزوة العسرة»؟","مؤتة","تبوك","حنين","خيبر",1,"h","s"],
+["من أول من جهر بالقرآن في مكة؟","عبد الله بن مسعود","أبو بكر الصديق","بلال بن رباح","عمر بن الخطاب",0,"h","p"],
+["ما أول سورة في الجزء الثلاثين؟","المرسلات","الملك","القلم","النبأ",3,"h","q"],
+["كم عدد آيات سورة الفاتحة؟","5","6","7","8",2,"h","q"],
+["ما السورة التي تُسمى «سورة النعم»؟","الرعد","النحل","إبراهيم","الحج",1,"h","q"],
+["في أي سنة هجرية فُرض صيام رمضان؟","الثانية","الأولى","الثالثة","الخامسة",0,"h","f"],
+["من أول من لُقّب بأمير المؤمنين؟","أبو بكر الصديق","عثمان بن عفان","علي بن أبي طالب","عمر بن الخطاب",3,"h","p"],
+["من الصحابي الذي قال له النبي ﷺ «أنت مني بمنزلة هارون من موسى»؟","أبو بكر الصديق","عمر بن الخطاب","علي بن أبي طالب","معاذ بن جبل",2,"h","p"],
+["ما السورة التي تبدأ بـ«سبحان الذي أسرى بعبده»؟","الكهف","الإسراء","الفرقان","المؤمنون",1,"h","q"],
+["ما الجبل الذي كلّم الله عنده موسى؟","الطور","أُحد","الجودي","ثور",0,"h","p"],
+["من النبي الذي أوتي الملك والحكم وكان ابن داود؟","يوسف عليه السلام","يونس عليه السلام","هارون عليه السلام","سليمان عليه السلام",3,"h","p"],
+["من الصحابي الذي روى حديث «إنما الأعمال بالنيات»؟","أبو هريرة","أنس بن مالك","عمر بن الخطاب","عبد الله بن عمر",2,"h","p"]
 ];
 var QZ = { lvl:'e', list:[], i:0, right:0, lock:false };
 var QZ_LVL = { e:'سهل', m:'متوسط', h:'صعب' };
@@ -1161,42 +1229,93 @@ function qzPool(lvl){
   for (var i = 0; i < QB.length; i++) if (QB[i][6] === lvl) out.push(i);
   return out;
 }
-function qzPick(lvl){
-  var pool = qzPool(lvl);
-  for (var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-  return pool.slice(0, Math.min(QZ_PER_QUIZ, pool.length));
+function qzStateKey(){ return 'kt_qz_' + (S.phone || 'x'); }
+var QZ_ST = { cur: 'e', seen: { e: [], m: [], h: [] } };
+var QZ_ORDER = ['e', 'm', 'h'];
+function qzLoadState(){
+  try {
+    var j = JSON.parse(localStorage.getItem(qzStateKey()) || 'null');
+    if (j && j.seen && j.seen.e && j.seen.m && j.seen.h){ QZ_ST = { cur: j.cur || 'e', seen: j.seen }; }
+  } catch (e) {}
+  if (QZ_ORDER.indexOf(QZ_ST.cur) < 0) QZ_ST.cur = 'e';
 }
+function qzSaveState(){ try { localStorage.setItem(qzStateKey(), JSON.stringify(QZ_ST)); } catch (e) {} }
+function qzShuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function qzPool(lvl){
+  var out = [];
+  for (var i = 0; i < QB.length; i++) if (QB[i][6] === lvl) out.push(i);
+  return out;
+}
+function qzLeftIn(lvl){
+  var pool = qzPool(lvl), seen = QZ_ST.seen[lvl] || [], n = 0;
+  for (var i = 0; i < pool.length; i++) if (seen.indexOf(pool[i]) < 0) n++;
+  return n;
+}
+function qzPick(){
+  var lvl = QZ_ST.cur;
+  var pool = qzPool(lvl), seen = QZ_ST.seen[lvl] || [];
+  var unseen = [], used = [];
+  for (var i = 0; i < pool.length; i++){
+    if (seen.indexOf(pool[i]) > -1) used.push(pool[i]); else unseen.push(pool[i]);
+  }
+  qzShuffle(unseen); qzShuffle(used);
+  var picked = unseen.slice(0, QZ_PER_QUIZ);
+  QZ.newCycle = false;
+  if (picked.length < QZ_PER_QUIZ){
+    QZ.newCycle = true;                       /* خلص بنك المستوى: دورة جديدة لنفس المستوى */
+    picked = picked.concat(used.slice(0, QZ_PER_QUIZ - picked.length));
+  }
+  QZ.picked = picked.slice();
+  return picked;
+}
+function qzMarkSeen(){
+  var lvl = QZ.lvl;
+  if (QZ.newCycle) QZ_ST.seen[lvl] = [];
+  var cur = QZ_ST.seen[lvl] || [];
+  for (var i = 0; i < (QZ.picked || []).length; i++) if (cur.indexOf(QZ.picked[i]) < 0) cur.push(QZ.picked[i]);
+  QZ_ST.seen[lvl] = cur;
+  qzSaveState();
+}
+function qzLevelDone(lvl){ return qzLeftIn(lvl) <= 0; }
+
 function qzOpen(){
-  qzPickScreen();
+  qzLoadState();
+  qzHome();
   show('v-quiz');
   try { window.scrollTo(0, 0); } catch (e) {}
 }
-function qzPickScreen(){
-  QZ.lock = false;
+function qzHome(){
+  var lvl = QZ_ST.cur;
+  var pool = qzPool(lvl).length, left = qzLeftIn(lvl);
+  var doneN = pool - left;
+  var pct = pool ? Math.round(doneN / pool * 100) : 0;
+  var chain = '';
+  for (var i = 0; i < QZ_ORDER.length; i++){
+    var k = QZ_ORDER[i], on = (k === lvl);
+    var st = on ? 'الحالي' : (qzLeftIn(k) <= 0 ? 'خلص ✓' : (QZ_ORDER.indexOf(k) < QZ_ORDER.indexOf(lvl) ? 'خلص ✓' : 'مقفول'));
+    chain += '<div class="qzstep' + (on ? ' on' : '') + (st === 'خلص ✓' ? ' done' : '') + '"><b>' + QZ_LVL[k] + '</b><span>' + st + '</span></div>';
+  }
   $('qz-body').innerHTML =
     '<div class="card gold">' +
-      '<div class="me-hi">اختبر معلوماتك</div>' +
-      '<div class="adm-sub">10 أسئلة من الدين كله: القرآن والسيرة والعقيدة والفقه. كل إجابة صح = ' + toAr(QZ_PTS) + ' نقاط.</div>' +
-      '<div class="lbl">اختار المستوى</div>' +
-      '<div class="chips" id="qz-lvls">' +
-        '<button class="chip" data-lvl="e">سهل</button>' +
-        '<button class="chip" data-lvl="m">متوسط</button>' +
-        '<button class="chip" data-lvl="h">صعب</button>' +
-      '</div>' +
+      '<div class="me-hi">مستواك دلوقتي: ' + QZ_LVL[lvl] + '</div>' +
+      '<div class="qzchain" id="qz-chain">' + chain + '</div>' +
+      '<div class="qzbar" style="margin-top:14px"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="barlbl"><span>جاوبت ' + toAr(doneN) + ' من ' + toAr(pool) + ' في المستوى ده</span><span>' + toAr(pct) + '٪</span></div>' +
+      '<button class="btn primary" id="qz-go">ابدأ ' + toAr(Math.min(QZ_PER_QUIZ, Math.max(left, 1))) + ' أسئلة</button>' +
     '</div>' +
-    '<div class="card"><div class="adm-sub" style="margin:0">النقاط بتتسجل في حسابك زي الحفظ بالظبط. أول 3 كويزات في اليوم هي اللي بتاخد نقاط، والباقي للتدريب.</div></div>';
-  var btns = document.querySelectorAll('#qz-lvls .chip');
-  for (var i = 0; i < btns.length; i++){
-    btns[i].onclick = function(){ qzStart(this.getAttribute('data-lvl')); };
-  }
+    '<div class="card"><div class="adm-sub" style="margin:0">كل إجابة صح = ' + toAr(QZ_PTS) + ' نقطة. الأسئلة متكررش: لما تخلص مستوى بيتفتح اللي بعده، ولما تخلص الصعب بتبدأ دورة جديدة بأسئلة لسه ما شفتهاش.</div></div>';
+  $('qz-go').onclick = function(){ qzStart(); };
 }
-function qzStart(lvl){
-  QZ.lvl = lvl;
-  QZ.list = qzPick(lvl);
+function qzStart(){
+  qzLoadState();
+  QZ.lvl = QZ_ST.cur;
+  QZ.list = qzPick();
   QZ.i = 0; QZ.right = 0; QZ.lock = false;
   if (!QZ.list.length){ toast('مفيش أسئلة في المستوى ده'); return; }
+  qzMarkSeen();
   qzShow();
 }
+
 function qzShow(){
   var q = QB[QZ.list[QZ.i]], n = QZ.list.length;
   var h = '<div class="card">' +
@@ -1233,6 +1352,21 @@ function qzAnswer(k){
 }
 function qzDone(){
   var total = QZ.list.length, right = QZ.right;
+  QZ.unlockMsg = '';
+  if (qzLevelDone(QZ.lvl)){
+    var i = QZ_ORDER.indexOf(QZ.lvl);
+    if (i < QZ_ORDER.length - 1){
+      var nxt = QZ_ORDER[i + 1];
+      QZ_ST.cur = nxt;
+      QZ.unlockMsg = 'خلصت مستوى ' + QZ_LVL[QZ.lvl] + ' ✓ — اتفتح لك مستوى ' + QZ_LVL[nxt];
+    } else {
+      QZ_ST.seen = { e: [], m: [], h: [] };
+      QZ_ST.cur = 'e';
+      QZ.unlockMsg = 'خلصت المستويات كلها ✓ — بدأنا دورة جديدة من الأول بأسئلة جديدة';
+    }
+    qzSaveState();
+    try { toast(QZ.unlockMsg, true); } catch (e) {}
+  }
   var line = right === total ? 'ما شاء الله، كلهم صح 🎉' : (right >= Math.ceil(total * 0.7) ? 'نتيجة حلوة، كمّل كده' : 'شد حيلك في اللي جاي');
   $('qz-body').innerHTML =
     '<div class="card gold" style="text-align:center">' +
@@ -1240,14 +1374,15 @@ function qzDone(){
       '<div class="qzbig">' + toAr(right) + '</div>' +
       '<div class="qzpts" style="margin:0;color:#9fb3aa">من ' + toAr(total) + ' إجابات صح</div>' +
       '<div class="me-sub">' + line + '</div>' +
+      '<div class="adm-sub" style="color:#8fd8bd" id="qz-unlock">' + (QZ.unlockMsg || '') + '</div>' +
       '<div class="qzpts" id="qz-gain">…</div>' +
       '<div class="adm-sub" id="qz-left"></div>' +
       '<button class="btn primary" id="qz-again">جرّب تاني</button>' +
-      '<button class="btn ghost" id="qz-other">مستوى تاني</button>' +
+      '<button class="btn ghost" id="qz-other">رجوع للمستوى</button>' +
     '</div>';
-  $('qz-again').onclick = function(){ qzStart(QZ.lvl); };
-  $('qz-other').onclick = function(){ qzPickScreen(); };
-  api('apiQuiz', [S.phone, QZ.lvl, right, total]).then(function(r){
+  $('qz-again').onclick = function(){ qzStart(); };
+  $('qz-other').onclick = function(){ qzHome(); };
+  xoJsonp('quiz', { phone: S.phone, lvl: QZ.lvl, correct: right, total: total, ip: META.ip, ua: META.ua, dev: META.dev }).then(function(r){
     var g = $('qz-gain'), l = $('qz-left');
     if (!g) return;
     if (r && r.ok){
@@ -1390,7 +1525,7 @@ function adRender(){
     var ok = n >= it.c;
     h += '<div class="adh"><p>' + esc(it.x) + '</p><div class="adf">' +
       '<span class="adn">' + (ok ? 'تم ✓' : (it.c > 1 ? ('التكرار: ' + toAr(it.c)) : '')) + '</span>' +
-      (it.c > 1 ? ('<button class="adc' + (ok ? ' ok' : '') + '" data-k="' + key + '" data-c="' + it.c + '">' + toAr(n) + ' / ' + toAr(it.c) + '</button>') : '') +
+      (it.c > 1 ? ('<button class="adc' + (ok ? ' ok' : '') + '" data-k="' + key + '" data-c="' + it.c + '">' + toAr(n) + ' من ' + toAr(it.c) + '</button>') : '') +
       '</div></div>';
   }
   h += '<div class="foot">خلصت ' + toAr(fin) + ' من ' + toAr(total) + ' · بيتصفّر لوحده كل يوم</div>';

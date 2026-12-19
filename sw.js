@@ -1,9 +1,9 @@
 /* تحدي الختمة — service worker
-   نسخة الكاش: khatma-v16
+   نسخة الكاش: khatma-v17
    - بيشيل أي كاش قديم أول ما يتفعل، عشان أي تثبيت قديم يتصلح لوحده.
    - الصفحة والنسخة (version.txt) وملف التطبيق: من النت الأول، ولو النت واقع من الكاش.
    - بيحتفظ بآخر نسختين بس من ملفات التطبيق. */
-var CACHE = 'khatma-v16';
+var CACHE = 'khatma-v17';
 var CORE = ['./', './index.html', './manifest.json', './version.txt',
             './kt-192.png', './kt-512.png', './kt-mask512.png',
             './icon-180.png', './icon-192.png', './icon-512.png', './kt-180.png'];
@@ -104,7 +104,7 @@ self.addEventListener('fetch', function (e) {
         }
         return r;
       }).catch(function () {
-        return req.mode === 'navigate' ? cachedIndex() : new Response('', { status: 503, statusText: 'offline' });
+        return new Response('', { status: 503, statusText: 'offline' });
       });
     }));
     return;
@@ -120,9 +120,19 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* صفحة الموقع (اللودر) */
+  /* صفحة الموقع (اللودر): من الشبكة دايمًا. الكاش بيتستخدم بس لو الشبكة فشلت.
+     يعني مستحيل ياخد نسخة قديمة وهو عنده نت. */
   if (req.mode === 'navigate' || (url.origin === self.location.origin && /(\/|index\.html)$/.test(url.pathname))) {
-    e.respondWith(netFirst(req, canon(url), cachedIndex));
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(function (r) {
+      if (ok(r)){
+        var cp = r.clone();
+        caches.open(CACHE).then(function (c) { c.put('./index.html', cp).catch(function(){}); }).catch(function(){});
+      }
+      return r;
+    }).catch(function () {
+      return caches.open(CACHE).then(function (c) { return c.match('./index.html') || c.match('./'); })
+        .then(function (hit) { return hit || new Response('', { status: 503, statusText: 'offline' }); });
+    }));
     return;
   }
 

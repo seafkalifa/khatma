@@ -1,9 +1,9 @@
 /* تحدي الختمة — service worker
-   نسخة الكاش: khatma-v15
+   نسخة الكاش: khatma-v16
    - بيشيل أي كاش قديم أول ما يتفعل، عشان أي تثبيت قديم يتصلح لوحده.
    - الصفحة والنسخة (version.txt) وملف التطبيق: من النت الأول، ولو النت واقع من الكاش.
    - بيحتفظ بآخر نسختين بس من ملفات التطبيق. */
-var CACHE = 'khatma-v15';
+var CACHE = 'khatma-v16';
 var CORE = ['./', './index.html', './manifest.json', './version.txt',
             './kt-192.png', './kt-512.png', './kt-mask512.png',
             './icon-180.png', './icon-192.png', './icon-512.png', './kt-180.png'];

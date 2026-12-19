@@ -5,37 +5,130 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f7b5f">
 <title>تحدي الختمة</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1a16;color:#dff3e9;
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  #boot{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:100vh;gap:16px;padding:0 22px;box-sizing:border-box}
+  .sp{width:34px;height:34px;border-radius:50%;border:3px solid rgba(87,211,168,.22);
+    border-top-color:#57d3a8;animation:sp .9s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #msg{font-size:14px;font-weight:700;text-align:center;line-height:1.8;max-width:320px}
+  #again{display:none;background:#0f7b5f;color:#fff;border:0;border-radius:12px;
+    font-family:inherit;font-size:15px;font-weight:800;padding:12px 26px;cursor:pointer}
+  #again.on{display:block}
+</style>
+</head>
+<body>
+<div id="boot">
+  <div class="sp" id="sp"></div>
+  <div id="msg">جارٍ التحميل…</div>
+  <button id="again" type="button">حاول تاني</button>
+</div>
 <script>
 (function(){
   var FALLBACK = '52';
-  function draw(txt){
-    try { document.open(); document.write(txt); document.close(); }
-    catch (e) { location.replace('app-' + FALLBACK + '.html' + location.search); }
+  var CACHE_NAME = 'khatma-v15';
+  var msgEl = document.getElementById('msg');
+  var spEl = document.getElementById('sp');
+  var againEl = document.getElementById('again');
+  function say(t){ if (msgEl) msgEl.textContent = t; }
+  function fail(t){ say(t); if (spEl) spEl.style.display = 'none'; if (againEl) againEl.className = 'on'; }
+  function go(url){ location.replace(url); }
+  function withQs(url){
+    var q = location.search || '';
+    if (!q) return url;
+    return url + (url.indexOf('?') > -1 ? '&' : '?') + q.replace(/^\?/, '');
   }
-  function load(v){
-    var x = new XMLHttpRequest();
-    x.open('GET', 'app-' + v + '.html?t=' + Date.now(), true);
-    x.onload = function(){
-      if (x.status === 200 && x.responseText && x.responseText.length > 5000) draw(x.responseText);
-      else if (v !== FALLBACK) load(FALLBACK);
-      else draw('<p style="font-family:sans-serif;padding:24px;text-align:center">تعذر تحميل الصفحة. جرب تحديث الصفحة.</p>');
-    };
-    x.onerror = function(){
-      if (v !== FALLBACK) load(FALLBACK);
-      else draw('<p style="font-family:sans-serif;padding:24px;text-align:center">النت مش مظبوط. جرب تحديث الصفحة.</p>');
-    };
-    x.send();
+  function timed(promise, ms){
+    return new Promise(function(res, rej){
+      var done = false;
+      var t = setTimeout(function(){ if (!done){ done = true; rej(new Error('timeout')); } }, ms);
+      promise.then(function(v){ if (!done){ done = true; clearTimeout(t); res(v); } },
+                   function(e){ if (!done){ done = true; clearTimeout(t); rej(e); } });
+    });
   }
-  var y = new XMLHttpRequest();
-  y.open('GET', 'version.txt?t=' + Date.now(), true);
-  y.onload = function(){
-    var v = String(y.responseText || '').replace(/[^0-9]/g, '');
-    load(v || FALLBACK);
-  };
-  y.onerror = function(){ load(FALLBACK); };
-  y.send();
+  function cachedVer(){
+    try { return String(localStorage.getItem('kt_ver') || '').replace(/[^0-9]/g, ''); } catch (e) { return ''; }
+  }
+  function cachedApp(v){
+    if (!v || !window.caches) return Promise.resolve(false);
+    return caches.match('app-' + v + '.html').then(function(h){ return !!h; }).catch(function(){ return false; });
+  }
+  function readCachedVersion(){
+    if (!window.caches) return Promise.resolve('');
+    return caches.match('version.txt').then(function(h){ return h ? h.text() : ''; })
+      .then(function(t){ return String(t || '').replace(/[^0-9]/g, ''); })
+      .catch(function(){ return ''; });
+  }
+
+  /* 1) لو في نسخة قديمة متثبتة (service worker أو كاش قديم) نحدّثها مرة واحدة ونرجع نفتح */
+  function healThen(next){
+    var healed = false;
+    try { healed = !!sessionStorage.getItem('kt_healed'); } catch (e) {}
+    if (!('serviceWorker' in navigator) || healed || !window.caches){ next(); return; }
+    caches.keys().then(function(ks){
+      var stale = ks.filter(function(k){ return k !== CACHE_NAME; });
+      if (!stale.length){ next(); return; }
+      say('جارٍ التحديث…');
+      var moved = false;
+      function once(){ if (moved) return; moved = true; try { sessionStorage.setItem('kt_healed', '1'); } catch (e) {} location.reload(); }
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
+        if (reg.waiting){ try { reg.waiting.postMessage({ type: 'skip' }); } catch (e) {} setTimeout(once, 500); return; }
+        var w = reg.installing;
+        if (w){
+          w.addEventListener('statechange', function(){
+            if (w.state === 'activated'){ setTimeout(once, 150); }
+          });
+          setTimeout(function(){ if (!moved) next(); }, 6000);
+          return;
+        }
+        navigator.serviceWorker.ready.then(function(){ setTimeout(once, 200); }).catch(function(){ next(); });
+      }).catch(function(){ next(); });
+    }).catch(function(){ next(); });
+  }
+
+  /* 2) نجيب رقم النسخة الحالية، ولو النت واقع نستخدم آخر نسخة محفوظة */
+  function resolveVersion(){
+    return timed(fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }), 8000)
+      .then(function(r){ if (!r || !r.ok) throw new Error('bad'); return r.text(); })
+      .then(function(t){ var v = String(t || '').replace(/[^0-9]/g, ''); if (!v) throw new Error('empty'); return v; })
+      .catch(function(){
+        return readCachedVersion().then(function(v){ return v || cachedVer(); });
+      });
+  }
+
+  /* 3) نفتح ملف النسخة: لو مش موجود على النت نستخدم المحفوظ، وإلا رسالة واضحة */
+  function openApp(v){
+    if (!v) v = FALLBACK;
+    var url = 'app-' + v + '.html';
+    return timed(fetch(url + '?t=' + Date.now(), { cache: 'no-store' }), 12000).then(function(r){
+      if (!r || !r.ok) throw new Error('bad');
+      try { localStorage.setItem('kt_ver', v); } catch (e) {}
+      go(withQs(url));
+    }).catch(function(){
+      return cachedApp(v).then(function(ok){
+        if (ok){ go(withQs(url)); return; }
+        return cachedApp(FALLBACK).then(function(ok2){
+          if (ok2){ go(withQs('app-' + FALLBACK + '.html')); return; }
+          fail('مفيش نت ومفيش نسخة محفوظة على الجهاز. جرّب تاني لما الشبكة ترجع.');
+        });
+      });
+    });
+  }
+
+  againEl.onclick = function(){ againEl.className = ''; spEl.style.display = ''; say('جارٍ التحميل…'); boot(); };
+
+  function boot(){
+    healThen(function(){
+      if ('serviceWorker' in navigator){
+        try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); } catch (e) {}
+      }
+      resolveVersion().then(openApp).catch(function(){ fail('حصلت مشكلة في التحميل. اضغط حاول تاني.'); });
+    });
+  }
+  boot();
 })();
 </script>
-</head>
-<body></body>
+</body>
 </html>

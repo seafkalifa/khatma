@@ -83,6 +83,11 @@
           setTimeout(function(){ if (!moved) next(); }, 6000);
           return;
         }
+        /* الـservice worker محدّث خلاص: نمسح الكاش القديم من الصفحة ونكمل عادي */
+        if (reg.active){
+          Promise.all(stale.map(function(k){ return caches.delete(k); })).then(function(){ next(); }).catch(function(){ next(); });
+          return;
+        }
         navigator.serviceWorker.ready.then(function(){ setTimeout(once, 200); }).catch(function(){ next(); });
       }).catch(function(){ next(); });
     }).catch(function(){ next(); });

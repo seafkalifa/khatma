@@ -90,11 +90,20 @@ self.addEventListener('fetch', function (e) {
     if (url.hostname.indexOf(SKIP_HOSTS[i]) > -1) return; /* الـAPI ما بيتخزنش */
   }
 
-  /* ملف التطبيق: تنقّل أو XHR، من النت الأول وبعدها من الكاش */
+  /* ملف التطبيق: اسمه فيه رقم النسخة، فلو موجود في الكاش هو صح — بنقدمه فورًا
+     (ده اللي بيخلي الفتح سريع على الشبكة الضعيفة)، ولو مش موجود بنجيبه من النت */
   if (isApp(url.pathname)) {
-    e.respondWith(netFirst(req, canon(url), function () {
-      return caches.open(CACHE).then(function (c) { return c.match(canon(url)); }).then(function (hit) {
-        if (hit) return hit;
+    e.respondWith(caches.open(CACHE).then(function (c) { return c.match(canon(url)); }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(req).then(function (r) {
+        if (ok(r)) {
+          var cp = r.clone();
+          caches.open(CACHE).then(function (c) {
+            c.put(canon(url), cp).then(function () { return pruneApps(c); }).catch(function () {});
+          });
+        }
+        return r;
+      }).catch(function () {
         return req.mode === 'navigate' ? cachedIndex() : new Response('', { status: 503, statusText: 'offline' });
       });
     }));

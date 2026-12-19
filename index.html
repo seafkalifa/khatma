@@ -791,7 +791,14 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     </div>
 
     <h2 class="sec">الترتيب</h2>
+    <div class="seg" id="bd-tabs">
+      <button class="segbtn on" type="button" data-p="all">الكل</button>
+      <button class="segbtn" type="button" data-p="week">الأسبوع</button>
+      <button class="segbtn" type="button" data-p="month">الشهر</button>
+    </div>
+    <div class="adm-sub" id="bd-note">ترتيب الموسم كله</div>
     <div id="board2"></div>
+    <div class="adm-sub" id="bd-self" style="display:none"></div>
     <div class="foot" id="season-foot"></div>
   </section>
 
@@ -989,7 +996,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
     <div class="installnote" id="install-note">كده بيفتح زي أي تطبيق من غير نت، والصفحات اللي قريتها تفضل محفوظة.</div>
 
     <button class="btn primary" id="sheet-done">تم</button>
-    <div class="verline" id="app-ver">الإصدار 49</div>
+    <div class="verline" id="app-ver">الإصدار 50</div>
   </div>
 </div>
 
@@ -1008,7 +1015,7 @@ h2.sec{margin:18px 2px 8px;font-size:14px}
 <div id="toast"></div>
 
 <script>
-var S = {phone:'', me:null, board:[], cur:0, page:null, busy:false, pre:null, season:null,
+var S = {phone:'', me:null, board:[], week:null, month:null, period:'all', cur:0, page:null, busy:false, pre:null, season:null,
   set:{font:"Noto Naskh Arabic", size:24, line:2.05, style:'mushaf', night:0, reciter:'Husary_128kbps', paper:'white'}};
 (function(){
   try {
@@ -1543,6 +1550,8 @@ function qzDone(){
         api('apiBoard', []).then(function(b){
           if (b && b.ok){
             S.board = b.board;
+            if (b.week) S.week = b.week;
+            if (b.month) S.month = b.month;
             if (b.season) S.season = b.season;
             if (S.me) for (var i = 0; i < b.board.length; i++) if (b.board[i].phone === S.me.phone){ S.me.rank = i + 1; break; }
             renderProfile();
@@ -2381,7 +2390,7 @@ function renderProfile(){
   if (!S.done) { try { loadMyPages(); } catch (e) {} }
   try { loadDaily(); } catch (e) {}
   try { renderStats(); } catch (e) {}
-  renderBoard('board2', S.board, m.phone);
+  renderBoard2();
   if (S.season && S.season.start){
     var st = S.season.start_txt || '';
     st = st.replace(/[0-9]/g, function(d){ return '0123456789'[+d]; });
@@ -2389,9 +2398,9 @@ function renderProfile(){
   }
 }
 
-function renderBoard(elId, list, myPhone){
+function renderBoard(elId, list, myPhone, emptyTxt){
   var el = $(elId);
-  if (!list || !list.length){ el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">لسه محدش مسجل</div>'; return; }
+  if (!list || !list.length){ el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">' + (emptyTxt || 'لسه محدش مسجل') + '</div>'; return; }
   var h = '';
   var MEDAL = ['🥇','🥈','🥉'];
   for (var i=0;i<list.length;i++){
@@ -2411,6 +2420,72 @@ function renderBoard(elId, list, myPhone){
 }
 
  
+var BD = { busy: false };
+var BD_NOTE = { all: 'ترتيب الموسم كله', week: 'ترتيب آخر 7 أيام', month: 'ترتيب آخر 30 يوم' };
+
+function boardPeriodList(){
+  if (S.period === 'week') return S.week || [];
+  if (S.period === 'month') return S.month || [];
+  return S.board || [];
+}
+
+function loadBoards(){
+  if (BD.busy) return;
+  BD.busy = true;
+  api('apiBoard', []).then(function(b){
+    BD.busy = false;
+    if (!b || !b.ok) return;
+    S.board = b.board || [];
+    S.week = b.week || [];
+    S.month = b.month || [];
+    if (b.season) S.season = b.season;
+    if (S.me) for (var i = 0; i < S.board.length; i++) if (S.board[i].phone === S.me.phone){ S.me.rank = i + 1; break; }
+    renderBoard2();
+  }).catch(function(){ BD.busy = false; });
+}
+
+function renderBoard2(){
+  var tabs = $('bd-tabs');
+  if (tabs){
+    var btns = tabs.querySelectorAll('.segbtn');
+    for (var i = 0; i < btns.length; i++){
+      btns[i].className = (btns[i].getAttribute('data-p') === S.period) ? 'segbtn on' : 'segbtn';
+    }
+  }
+  var note = $('bd-note');
+  if (note) note.textContent = BD_NOTE[S.period] || BD_NOTE.all;
+  var myPhone = (S.me && S.me.phone) || S.phone || '';
+  var list = boardPeriodList();
+  var empty = (S.period === 'all') ? 'لسه محدش مسجل' : 'مفيش حد سجّل نشاط في الفترة دي';
+  renderBoard('board2', list, myPhone, empty);
+  var selfEl = $('bd-self');
+  if (selfEl){
+    var has = false;
+    for (var j = 0; j < list.length; j++) if (myPhone && list[j].phone === myPhone){ has = true; break; }
+    if (S.period !== 'all' && !has && myPhone){
+      selfEl.style.display = '';
+      selfEl.textContent = 'أنت لسه مش في ترتيب الفترة دي — أول صفحة تحفظها بتحطك فيه.';
+    } else {
+      selfEl.style.display = 'none';
+      selfEl.textContent = '';
+    }
+  }
+  if (S.period !== 'all' && (S.week === null || S.month === null)) loadBoards();
+}
+
+(function(){
+  var tabs = $('bd-tabs');
+  if (!tabs) return;
+  tabs.onclick = function(ev){
+    var t = ev.target;
+    while (t && t !== tabs && !(t.getAttribute && t.getAttribute('data-p'))) t = t.parentNode;
+    if (!t || t === tabs) return;
+    S.period = t.getAttribute('data-p');
+    renderBoard2();
+    if (S.week === null || S.month === null) loadBoards();
+  };
+})();
+
 function updateSaveBtn(){
   var btn = $('btn-save');
   if (!btn) return;

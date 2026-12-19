@@ -1,6 +1,23 @@
-var CACHE = 'khatma-v14';
-var CORE = ['./', './index.html', './manifest.json', './kt-192.png', './kt-512.png', './kt-mask512.png'];
-var IMG_HOSTS = ['cdn.jsdelivr.net', 'raw.githubusercontent.com'];
+/* تحدي الختمة — service worker
+   نسخة الكاش: khatma-v15
+   - بيشيل أي كاش قديم أول ما يتفعل، عشان أي تثبيت قديم يتصلح لوحده.
+   - الصفحة والنسخة (version.txt) وملف التطبيق: من النت الأول، ولو النت واقع من الكاش.
+   - بيحتفظ بآخر نسختين بس من ملفات التطبيق. */
+var CACHE = 'khatma-v15';
+var CORE = ['./', './index.html', './manifest.json', './version.txt',
+            './kt-192.png', './kt-512.png', './kt-mask512.png',
+            './icon-180.png', './icon-192.png', './icon-512.png', './kt-180.png'];
+var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+var SKIP_HOSTS = ['script.google.com', 'googleusercontent.com', 'accounts.google.com', 'ipify.org'];
+var KEEP_APP = 2;
+
+function isApp(path) { return /\/app-\d+\.html$/.test(path); }
+function isVersion(path) { return /\/version\.txt$/.test(path); }
+function canon(url) { return new Request(url.origin + url.pathname); }
+
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'skip') { try { self.skipWaiting(); } catch (err) {} }
+});
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -15,10 +32,53 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (ks) {
-      return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(ks.filter(function (k) { return k !== CACHE; })
+        .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
+
+function pruneApps(c) {
+  return c.keys().then(function (reqs) {
+    var apps = [];
+    for (var i = 0; i < reqs.length; i++) {
+      var p = '';
+      try { p = new URL(reqs[i].url).pathname; } catch (e) { continue; }
+      var m = p.match(/app-(\d+)\.html$/);
+      if (m) apps.push({ req: reqs[i], n: parseInt(m[1], 10) });
+    }
+    apps.sort(function (a, b) { return b.n - a.n; });
+    return Promise.all(apps.slice(KEEP_APP).map(function (a) { return c.delete(a.req); }));
+  }).catch(function () {});
+}
+
+/* ملف سليم = 200 ومش فاضي */
+function ok(r) { return r && r.status === 200; }
+
+function netFirst(req, key, fallback) {
+  return fetch(req, { cache: 'no-store' }).then(function (r) {
+    if (ok(r)) {
+      var cp = r.clone();
+      caches.open(CACHE).then(function (c) {
+        c.put(key, cp).then(function () { return pruneApps(c); }).catch(function () {});
+      });
+    }
+    return r;
+  }).catch(function () {
+    return caches.open(CACHE).then(function (c) { return c.match(key); }).then(function (hit) {
+      if (hit) return hit;
+      return fallback ? fallback() : new Response('', { status: 503, statusText: 'offline' });
+    });
+  });
+}
+
+function cachedIndex() {
+  return caches.open(CACHE).then(function (c) { return c.match('./index.html') || c.match('./'); })
+    .then(function (hit) {
+      if (!hit) return new Response('', { status: 503, statusText: 'offline' });
+      return hit;
+    });
+}
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
@@ -26,38 +86,63 @@ self.addEventListener('fetch', function (e) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
 
-  /* the api and google never get cached */
-  if (url.hostname.indexOf('script.google.com') > -1 || url.hostname.indexOf('googleusercontent.com') > -1 ||
-      url.hostname.indexOf('accounts.google.com') > -1 || url.hostname.indexOf('ipify.org') > -1) return;
+  for (var i = 0; i < SKIP_HOSTS.length; i++) {
+    if (url.hostname.indexOf(SKIP_HOSTS[i]) > -1) return; /* الـAPI ما بيتخزنش */
+  }
 
-  var isPage = (req.mode === 'navigate') || (url.origin === self.location.origin && /(\/|index\.html)$/.test(url.pathname));
-  if (isPage) {
-    /* always ask the network for the page itself, never a stale HTTP copy */
-    e.respondWith(
-      fetch(req, { cache: 'no-store' }).then(function (r) {
-        if (r && r.status === 200) {
-          var cp = r.clone();
-          caches.open(CACHE).then(function (c) { c.put('./index.html', cp); });
-        }
-        return r;
-      }).catch(function () {
-        return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });
-      })
-    );
+  /* ملف التطبيق: تنقّل أو XHR، من النت الأول وبعدها من الكاش */
+  if (isApp(url.pathname)) {
+    e.respondWith(netFirst(req, canon(url), function () {
+      return caches.open(CACHE).then(function (c) { return c.match(canon(url)); }).then(function (hit) {
+        if (hit) return hit;
+        return req.mode === 'navigate' ? cachedIndex() : new Response('', { status: 503, statusText: 'offline' });
+      });
+    }));
     return;
   }
 
-  e.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (r) {
-        var keep = r && r.status === 200 && (url.origin === self.location.origin || IMG_HOSTS.indexOf(url.hostname) > -1);
-        if (keep) {
-          var cp = r.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, cp); });
-        }
-        return r;
+  /* رقم النسخة */
+  if (isVersion(url.pathname)) {
+    e.respondWith(netFirst(req, canon(url), function () {
+      return caches.open(CACHE).then(function (c) { return c.match(canon(url)); }).then(function (hit) {
+        return hit || new Response('', { status: 503, statusText: 'offline' });
       });
-    })
-  );
+    }));
+    return;
+  }
+
+  /* صفحة الموقع (اللودر) */
+  if (req.mode === 'navigate' || (url.origin === self.location.origin && /(\/|index\.html)$/.test(url.pathname))) {
+    e.respondWith(netFirst(req, canon(url), cachedIndex));
+    return;
+  }
+
+  /* الخطوط: من الكاش فورًا وبتتجدد في الخلفية */
+  if (FONT_HOSTS.indexOf(url.hostname) > -1) {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match(req).then(function (hit) {
+        var net = fetch(req).then(function (r) {
+          if (r && (r.status === 200 || r.type === 'opaque')) {
+            var cp = r.clone();
+            c.put(req, cp).catch(function () {});
+          }
+          return r;
+        }).catch(function () { return hit; });
+        return hit || net;
+      });
+    }));
+    return;
+  }
+
+  /* أي حاجة تانية على نفس الموقع (أيقونات وصور) */
+  e.respondWith(caches.match(req).then(function (hit) {
+    if (hit) return hit;
+    return fetch(req).then(function (r) {
+      if (ok(r) && url.origin === self.location.origin) {
+        var cp = r.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, cp); }).catch(function () {});
+      }
+      return r;
+    }).catch(function () { return new Response('', { status: 503, statusText: 'offline' }); });
+  }));
 });

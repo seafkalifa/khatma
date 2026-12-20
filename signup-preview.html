@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>تحدي الختمة — معاينة التسجيل</title>
+<style>
+  :root{
+    --bg1:#0b1a2a; --bg2:#07131f; --bg3:#04090f;
+    --gold:#ffd479; --mint:#57d3a8; --mint2:#8ff0d6;
+    --txt:#eaf6f1; --mut:#9fb3aa;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:radial-gradient(120% 90% at 50% 0%,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);
+    color:var(--txt);min-height:100vh;display:flex;flex-direction:column;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+  .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{font-size:17px;font-weight:800;letter-spacing:.2px}
+  .brand span{color:var(--gold)}
+  .step{font-size:11.5px;font-weight:800;color:var(--mint2);background:rgba(87,211,168,.14);
+    border:1px solid rgba(87,211,168,.32);padding:6px 11px;border-radius:999px}
+
+  .card{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;
+    -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+    box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);
+    padding:22px 18px 20px;
+  }
+  .title{font-size:20px;font-weight:800;text-align:center;margin:0 0 4px}
+  .sub{font-size:12.5px;color:var(--mut);text-align:center;margin:0 0 18px;line-height:1.7}
+
+  .ava{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px}
+  .ava .circle{width:82px;height:82px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,212,121,.12);border:1.5px dashed rgba(255,212,121,.45);color:var(--gold);font-size:26px}
+  .ava .cap{font-size:11.5px;color:var(--mut)}
+
+  label{display:block;font-size:12px;font-weight:800;color:var(--mint2);margin:0 2px 6px}
+  .field{margin-bottom:14px}
+  input{
+    width:100%;height:52px;border-radius:14px;padding:0 14px;font-family:inherit;font-size:15px;font-weight:700;
+    color:var(--txt);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);outline:none;
+  }
+  input::placeholder{color:#6d7d77;font-weight:600}
+  input:focus{border-color:rgba(87,211,168,.55);background:rgba(87,211,168,.08)}
+
+  .btn{
+    width:100%;height:56px;border:0;border-radius:16px;font-family:inherit;font-size:17px;font-weight:800;
+    background:linear-gradient(180deg,#5fdcb2,#3fbf92);color:#04150f;margin-top:6px;
+    box-shadow:0 10px 24px rgba(63,191,146,.28);
+  }
+  .btn:active{transform:scale(.985)}
+  .note{font-size:11.5px;color:var(--mut);text-align:center;margin-top:14px;line-height:1.8}
+  .note b{color:var(--mint2);font-weight:800}
+
+  /* ===== الحالة التانية: بعد ما دخل ===== */
+  .me{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;margin-bottom:14px}
+  .me .pic{width:52px;height:52px;border-radius:50%;background:rgba(87,211,168,.18);
+    border:1px solid rgba(87,211,168,.35);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .me .nm{font-size:15px;font-weight:800}
+  .me .st{font-size:11.5px;color:var(--mut);margin-top:3px}
+  .me .rk{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--gold);
+    background:rgba(255,212,121,.12);border:1px solid rgba(255,212,121,.3);padding:5px 9px;border-radius:999px}
+
+  .toast{position:fixed;left:16px;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));
+    background:rgba(87,211,168,.16);border:1px solid rgba(87,211,168,.4);color:var(--mint2);
+    border-radius:16px;padding:13px 16px;font-size:13px;font-weight:800;text-align:center;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+
+  .cta{display:flex;align-items:center;gap:12px;background:rgba(255,212,121,.10);
+    border:1px solid rgba(255,212,121,.32);border-radius:18px;padding:16px;margin-top:6px}
+  .cta .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,212,121,.16);border:1px solid rgba(255,212,121,.35);font-size:19px}
+  .cta b{display:block;font-size:14.5px;font-weight:800}
+  .cta span{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .tile{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;
+    padding:16px 10px;text-align:center;font-size:12.5px;font-weight:800}
+  .tile i{display:block;font-size:20px;font-style:normal;margin-bottom:8px;color:var(--mint2)}
+  .strip{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;
+    padding:9px 10px;font-size:11px;font-weight:800;color:#cfe9e1;margin-bottom:14px;
+    -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+  .strip b{color:var(--gold)}
+  .strip i{color:rgba(143,240,214,.55);font-style:normal}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<!-- ===== 1) شاشة التسجيل الجديدة ===== -->
+<div id="signup">
+  <div class="hd">
+    <div class="brand">تحدي <span>الختمة</span></div>
+    <div class="step">خطوة واحدة</div>
+  </div>
+
+  <div class="card">
+    <h1 class="title">سجّل وابدأ القراية</h1>
+    <p class="sub">اسمك ورقمك وصورتك — وخلاص. مفيش كود ومفيش استنى موافقة من حد.</p>
+
+    <div class="ava">
+      <div class="circle">📷</div>
+      <div class="cap">صورة (اختياري) — اضغط لتختار من معرضك</div>
+    </div>
+
+    <div class="field">
+      <label for="nm">اسمك</label>
+      <input id="nm" type="text" placeholder="اكتب اسمك زي ما تحب يظهر" value="محمد">
+    </div>
+
+    <div class="field">
+      <label for="ph">رقم الموبايل</label>
+      <input id="ph" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" value="01012345678">
+    </div>
+
+    <button class="btn" onclick="document.getElementById('signup').classList.add('hidden');document.getElementById('after').classList.remove('hidden')">ابدأ القراية</button>
+
+    <div class="note">لو رقمك اتسجّل قبل كده، هترجع لنفس حسابك ونقطك زي ما هي.<br><b>مفيش موافقة ولا كود من حد.</b></div>
+  </div>
+</div>
+
+<!-- ===== 2) بعد ما دخل ===== -->
+<div id="after" class="hidden">
+  <div class="hd">
+    <div class="brand">تحدي <span>الختمة</span></div>
+    <div class="step">أهلاً بيك</div>
+  </div>
+
+  <div class="strip"><span>604 صفحة</span><i>·</i><span>30 جزء</span><i>·</i><span>أوفلاين</span><i>·</i><span><b>+10</b> للصفحة</span></div>
+
+  <div class="me">
+    <div class="pic">👤</div>
+    <div>
+      <div class="nm">محمد</div>
+      <div class="st">0 نقطة · 0 صفحة</div>
+    </div>
+    <div class="rk">الترتيب —</div>
+  </div>
+
+  <div class="cta">
+    <div class="ic">📖</div>
+    <div>
+      <b>ابدأ من صفحة 1</b>
+      <span>أول صفحة مستنياك — كل صفحة +10 نقاط</span>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><i>🕌</i>الأذكار</div>
+    <div class="tile"><i>📿</i>السبحة</div>
+    <div class="tile"><i>🏆</i>تحدي الختمة</div>
+    <div class="tile"><i>👤</i>حسابي</div>
+  </div>
+
+  <div class="toast">أهلاً بيك يا محمد — حسابك جاهز وظهرت في الترتيب</div>
+</div>
+
+<script>
+  if (location.hash === '#in') {
+    document.getElementById('signup').classList.add('hidden');
+    document.getElementById('after').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>

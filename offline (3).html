@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1a16">
+<title>تحدي الختمة — مفيش نت</title>
+<style>
+  :root{--gold:#e0bb4f;--mint:#8ff0d6;--ink:#eaf6f1}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#0b1a16;color:var(--ink);
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    background-image:radial-gradient(120% 70% at 50% -10%,rgba(15,123,95,.45),transparent 65%),
+                     radial-gradient(90% 60% at 50% 110%,rgba(224,187,79,.10),transparent 70%)}
+  .card{width:100%;max-width:380px;padding:26px 22px;border-radius:22px;text-align:center;
+    background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.045));
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)}
+  .ic{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+  h1{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:.2px}
+  p{margin:0;font-size:13.5px;line-height:1.9;color:#a8c6bc}
+  .hint{margin-top:12px;font-size:12px;color:#8faea5}
+  button{margin-top:18px;width:100%;min-height:48px;border-radius:14px;border:0;font-family:inherit;
+    font-size:15px;font-weight:800;color:#04150f;
+    background:linear-gradient(160deg,#8ff0d6,#57d3a8)}
+  button:active{transform:scale(.99)}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="ic">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8ff0d6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.6 8.6a15 15 0 0 1 18.8 0"/><path d="M5.6 12a10.6 10.6 0 0 1 12.8 0"/>
+        <path d="M8.6 15.4a6 6 0 0 1 6.8 0"/><path d="M12 19.2h.01"/>
+        <path d="M3.4 3.4l17.2 17.2" stroke="#e0bb4f"/>
+      </svg>
+    </div>
+    <h1>مفيش نت دلوقتي</h1>
+    <p>التطبيق محتاج اتصال عشان يفتح أول مرة. اللي حفظته قبل كده على جهازك زي ما هو.</p>
+    <div class="hint">لو الشبكة رجعت، اضغط الزرار تحت<span class="dot"></span></div>
+    <button type="button" onclick="location.replace('./?t=' + Date.now())">جرّب تاني</button>
+  </div>
+</body>
+</html>

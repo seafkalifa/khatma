@@ -53,7 +53,29 @@
   }
   function cachedApp(v){
     if (!v || !window.caches) return Promise.resolve(false);
-    return caches.match('app-' + v + '.html').then(function(h){ return !!h; }).catch(function(){ return false; });
+    return caches.match('app-' + v + '.html').then(function(h){
+      if (!h) return false;
+      return h.text().then(function(t){
+        /* حماية: الملف لازم يكون كامل وسليم، وإلا نمسحه ونرجع للمسار العادي */
+        var body = String(t || '');
+        if (body.length < 20000 || body.indexOf('APP_VER') < 0 || body.indexOf('</html>') < 0) {
+          try { caches.delete(h).catch(function(){}); } catch (e) {}
+          return false;
+        }
+        return true;
+      }).catch(function(){ return false; });
+    }).catch(function(){ return false; });
+  }
+  /* أي تعليق في المسار السريع → المسار العادي، عمره ما يقفل الصفحة */
+  function fastOrSlow(v0){
+    var settled = false;
+    function slow(){ if (settled) return; settled = true; slowPath(); }
+    var guard = setTimeout(slow, 1500);
+    cachedApp(v0).then(function(ok){
+      if (settled) return;
+      if (ok){ settled = true; clearTimeout(guard); go(withQs('app-' + v0 + '.html')); return; }
+      slow();
+    }).catch(function(){ slow(); });
   }
   function readCachedVersion(){
     if (!window.caches) return Promise.resolve('');
@@ -124,13 +146,27 @@
 
   againEl.onclick = function(){ againEl.className = ''; spEl.style.display = ''; say('جارٍ التحميل…'); boot(); };
 
-  function boot(){
+  /* المسار السريع: لو في نسخة محفوظة على الجهاز نفتحها فورًا من غير أي نداء شبكة.
+     المسار البطيء (أول مرة أو لما التطبيق يطلب تحديث) بيسأل version.txt زي الأول. */
+  function slowPath(){
     healThen(function(){
       if ('serviceWorker' in navigator){
         try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); } catch (e) {}
       }
       resolveVersion().then(openApp).catch(function(){ fail('حصلت مشكلة في التحميل. اضغط حاول تاني.'); });
     });
+  }
+  function boot(){
+    var forced = false;
+    try {
+      forced = !!sessionStorage.getItem('kt_upd') || /[?&]t=/.test(location.search || '');
+    } catch (e) {}
+    if ('serviceWorker' in navigator){
+      try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); } catch (e) {}
+    }
+    var v0 = cachedVer();
+    if (!forced && v0){ fastOrSlow(v0); return; }
+    slowPath();
   }
   boot();
 })();

@@ -123,15 +123,19 @@ self.addEventListener('fetch', function (e) {
   /* صفحة الموقع (اللودر): من الشبكة دايمًا. الكاش بيتستخدم بس لو الشبكة فشلت.
      يعني مستحيل ياخد نسخة قديمة وهو عنده نت. */
   if (req.mode === 'navigate' || (url.origin === self.location.origin && /(\/|index\.html)$/.test(url.pathname))) {
-    e.respondWith(fetch(req, { cache: 'no-store' }).then(function (r) {
-      if (ok(r)){
-        var cp = r.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', cp).catch(function(){}); }).catch(function(){});
-      }
-      return r;
-    }).catch(function () {
-      return caches.open(CACHE).then(function (c) { return c.match('./index.html') || c.match('./'); })
-        .then(function (hit) { return hit || new Response('', { status: 503, statusText: 'offline' }); });
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match('./index.html') || c.match('./');
+    }).then(function (hit) {
+      /* بنحدّث اللودر في الخلفية دايمًا، وبنسلّمه فورًا لو موجود في الكاش */
+      var fresh = fetch(req, { cache: 'no-store' }).then(function (r) {
+        if (ok(r)){
+          var cp = r.clone();
+          caches.open(CACHE).then(function (c) { c.put('./index.html', cp).catch(function(){}); }).catch(function(){});
+        }
+        return r;
+      }).catch(function () { return null; });
+      if (hit) { fresh; return hit; }
+      return fresh.then(function (r) { return r || new Response('', { status: 503, statusText: 'offline' }); });
     }));
     return;
   }

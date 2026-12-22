@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app-
+Disallow: /sw.js
+
+Sitemap: https://seafkalifa.github.io/khatma/sitemap.xml
